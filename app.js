@@ -2566,7 +2566,7 @@
       el("p", { class: "fine", style: "margin-top:14px" }, "Already have an account? ", el("a", { href: "#", style: "text-decoration:underline", onclick: (e) => { e.preventDefault(); openModal(signinView(curPath())); } }, "Sign in")));
   }
   function viewJoinChooser() {
-    return el("div", { class: "wrap wizard" }, el("h1", {}, "Get started"), el("p", { class: "sub" }, "Pairhost pairs rental owners with the right co-host. Which are you?"), doors(false), cathleenLine(),
+    return el("div", { class: "wrap wizard join-choose" }, el("span", { class: "eyebrow" }, "Get started"), el("h1", {}, "Which are you?"), el("p", { class: "sub" }, "Pairhost pairs rental owners with the right co-host. Pick your side and we take you to the right place."), doors(false), el("div", { class: "trust-rule" }, cathleenLine()),
       el("p", { class: "fine", style: "margin-top:16px;text-align:left" }, "Already have an account? ", el("a", { href: "#", style: "text-decoration:underline", onclick: (e) => { e.preventDefault(); openModal(signinView("/me")); } }, "Sign in")));
   }
   // Apple guideline 3.1.1: inside the iOS shell nothing may sell or point to a purchase. The payments desk's blocks

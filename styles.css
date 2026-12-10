@@ -1140,3 +1140,11 @@ img { max-width: 100%; height: auto; }
 .btn.alt:hover { background: var(--blush, #fbeef2); }
 @media (max-width: 640px) { .check-steps { gap: 12px; } .check-steps li { text-align: left; font-size: var(--fs-xs, 12px); padding: 10px 0 0; } }
 .check-steps b { display: block; place-items: unset; }
+
+/* Q: join chooser on the design system */
+.join-choose .eyebrow { display: block; margin: 0 0 var(--sp-2); }
+.join-choose .doors.three { margin: var(--sp-4) 0 var(--sp-4); max-width: none; align-items: stretch; }
+.door span { display: block; }
+.door b { display: block; }
+.join-choose .trust-rule { border-top: 1px solid var(--line); padding-top: var(--sp-3); max-width: 640px; }
+.join-choose .trust-rule p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0; }
