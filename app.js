@@ -1129,11 +1129,13 @@
         if (error) throw new Error(error.message);
         track("ownerleads_submit", {}); form.replaceWith(el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "You are on the list"), el("p", { class: "lead" }, "When an owner near you asks for a co-host, we tell you first. Nothing to pay.")));
       } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
-      el("div", { class: "two" }, field("Your town", town), field("Listings you manage", count)), field("Mobile phone or email", c, "Only used to tell you when owners ask near you."), btn,
+      field("Your town", town), field("Listings you manage", count), field("Mobile phone or email", c, "Only used to tell you when owners ask near you."), btn,
       el("p", { class: "fine", style: "text-align:left" }, "Free. Based in the Poconos? ", el("a", { href: "/join/cohost", style: "text-decoration:underline" }, "Create your co-host profile"), " instead. ", el("a", { href: "/privacy", style: "text-decoration:underline" }, "Privacy")));
     form.addEventListener("focusin", () => funnel("ownerleads_start"));
-    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("h1", {}, "Get owner leads in your town"), el("p", {}, "Owners ask Pairhost for local co-hosts. Leave your town and listing count and you hear first when one asks near you."))), form,
-      el("p", { class: "fine", style: "text-align:left;margin-top:16px" }, "Pairhost starts in the Poconos, PA. Owner requests elsewhere are not guaranteed; we tell you honestly when we have one."));
+    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd check-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "Hear first when an owner needs a co-host near you"), el("p", {}, "Leave your town and how many listings you manage. When an owner asks Pairhost for a local co-host, you get the lead before anyone else."))),
+      el("ol", { class: "check-steps" }, el("li", {}, el("b", {}, "1"), "Your town and listings"), el("li", {}, el("b", {}, "2"), "We watch for owner requests"), el("li", {}, el("b", {}, "3"), "You hear first")),
+      form,
+      el("p", { class: "fine check-proof", style: "text-align:center" }, "No account. We only message you when an owner asks near you. Pairhost starts in the Poconos, PA; elsewhere we tell you honestly when we have one."));
   }
   function viewQuoteOne() {
     setMeta("Get quotes from Poconos co-hosts · Pairhost", "Tell us your town and bedrooms. Two vetted Poconos co-hosts send quotes with their fees. Free, no account.", "/join/owner");
