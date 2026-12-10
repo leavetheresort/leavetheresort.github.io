@@ -1399,3 +1399,5 @@ table.sweep th{font-weight:600;font-size:.9em}
 .pf-proj-cta { margin-bottom: 0; }
 .board:has(> .pf-proj-cta:last-child) { padding-bottom: var(--sp-5); }
 .grid + .town-sub { margin-top: var(--sp-5); }
+/* Help: the closing card ends the page, so the board keeps one 40 px step above the footer instead of 80 px + margin */
+.board:has(> .tile:last-child) { padding-bottom: var(--sp-5); }
