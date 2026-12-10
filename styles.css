@@ -96,12 +96,13 @@ button { font: inherit; cursor: pointer; }
 
 /* Profile */
 .profile { padding: 32px 0 80px; }
-.profile .back { font-size: 14px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; margin-bottom: 18px; }
+.profile .back { font-size: 14px; color: var(--ink-2); display: flex; width: fit-content; gap: 6px; align-items: center; margin-bottom: 18px; }
 .profile h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.5px; }
 .profile .sub { color: var(--ink-2); font-size: 15px; display: flex; gap: 14px; flex-wrap: wrap; }
 .phero { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 20px 0 28px; height: 340px; }
 .phero > div { border-radius: var(--radius); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px; text-align: center; padding: 20px; }
 .phero > div small { display: block; font-weight: 500; opacity: .85; font-size: 13px; margin-top: 4px; }
+.profile .sub + .pgrid { margin-top: 28px; }
 .pgrid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; align-items: start; }
 .sec { padding: 24px 0; border-bottom: 1px solid var(--line); }
 .sec h3 { font-size: 18px; margin: 0 0 10px; font-weight: 600; }
