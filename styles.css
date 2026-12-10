@@ -1361,3 +1361,6 @@ table.sweep th{font-weight:600;font-size:.9em}
 .faq[open] { padding-bottom: 18px; }
 
 .fine a.inl { display: inline; padding: 0; }
+
+/* Q pass 17: empty status line under modal forms no longer leaves a gap */
+.modal .fine:empty { min-height: 0 !important; margin: 0; }
