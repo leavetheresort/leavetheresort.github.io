@@ -1113,3 +1113,19 @@ img { max-width: 100%; height: auto; }
 .price-doc h2.price-sub{border-top:0;padding-top:0;margin:var(--sp-4) 0 var(--sp-1)}
 .price-doc .split{margin-top:var(--sp-2)}.price-doc .price-tile{height:auto}
 .board.doc.price-doc{max-width:1080px}
+
+/* Q: home polish (Dec 10) - editorial ruled steps, calmer logo cards */
+.how { padding: var(--sp-5, 40px) 0 var(--sp-6, 64px); }
+.how h2 { text-align: left; font-size: var(--fs-2xl, 28px); margin: 0 0 var(--sp-4, 24px); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.steps { gap: var(--sp-5, 40px); }
+.step { text-align: left; }
+.step .n { width: auto; height: auto; background: none; border-radius: 0; display: block; margin: 0 0 8px; font-size: var(--fs-xs, 12px); letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
+.step .n::before { content: "Step "; }
+.step h4 { font-size: var(--fs-lg, 18px); margin: 0 0 8px; }
+.step p { font-size: var(--fs-sm, 14px); line-height: 1.6; max-width: 34ch; }
+@media (max-width: 900px) { .steps { gap: var(--sp-4, 24px); } .step { padding-top: 16px; border-top: 1px solid var(--line); } .step:first-child { border-top: 0; padding-top: 0; } }
+@media (prefers-reduced-motion: no-preference) { .card .ph { transition: box-shadow 160ms ease; } }
+.step p { margin: 0; max-width: 34ch; }
+.step .n { width: auto; height: auto; background: none; font-family: var(--head); font-size: var(--fs-xs, 12px); }
+.hero + .how { padding: var(--sp-3, 16px) 0 var(--sp-5, 40px); }
+.how h2 { margin-bottom: var(--sp-4, 24px); }
