@@ -893,9 +893,12 @@
     if (isSeeded(c)) return viewSeededProfile(c);
     if (!mine && !VIEWED.has(c.id)) { VIEWED.add(c.id); track("profile_view", { cohost_profile_id: c.id, slug: c.slug }); } // feeds Pro pitch analytics
     const reviewSlot = el("div", {});
+    const contactSlot = el("div", {});
+    if (sb && S.user && !mine) sb.from("cohost_private").select("website, public_contact").eq("cohost_profile_id", c.id).maybeSingle().then(({ data: pv }) => { if (!pv || !(pv.website || pv.public_contact)) return; contactSlot.replaceChildren(el("div", { class: "note", style: "margin:12px 0" }, el("b", {}, "Contact details unlocked"), pv.website ? el("div", {}, el("a", { href: pv.website, target: "_blank", rel: "noopener nofollow", style: "text-decoration:underline" }, pv.website.replace(/^https?:\/\/(www\.)?/, ""))) : null, pv.public_contact && pv.public_contact !== pv.website ? el("div", {}, pv.public_contact) : null)); });
     return el("div", { class: "wrap profile" },
       el("a", { class: "back", href: "/" }, "← Back to co-hosts"),
       el("p", { class: "eyebrow" }, "Co-host profile"),
+      contactSlot,
       el("h1", {}, c.business_name, " ", demoTag(c), c.status !== "live" ? el("span", { class: "chip", style: "margin-left:8px;background:#fff7ed;color:#9a3412;border-color:#fed7aa" }, "Under review") : null),
       el("div", { class: "sub" }, ownerRating(c) ? el("span", {}, `★ ${ownerRating(c).avg.toFixed(2)} · ${ownerRating(c).n} owner review${ownerRating(c).n === 1 ? "" : "s"}`) : null, el("span", {}, (c.towns || []).map(HM.townName).join(" · ")), c.verified ? verifiedBadge() : null, isPro(c) ? proBadge() : null),
       (c.photo_url || (c.portfolio || []).some((p) => !/^Listing \d+$/.test(p.title || ""))) ? el("div", { class: "phero" },
