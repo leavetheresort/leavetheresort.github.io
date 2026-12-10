@@ -1242,3 +1242,16 @@ img { max-width: 100%; height: auto; }
 .board:has(.town-hd) { padding-bottom: var(--sp-5); }
 .town-hd ~ div > .grid { padding-bottom: 0; margin-bottom: 0; }
 .town-hd ~ div > .grid .card { padding-bottom: 0; margin-bottom: 0; }
+
+/* Q: profile CTA block, ruled like the town fee note; equal buttons on phones */
+.profile .sub + .note { background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; padding: var(--sp-4, 20px) 0; }
+.profile .sub + .note .btn { min-height: 48px; }
+.profile .sub + .note > div { margin-bottom: 4px; }
+@media (max-width:760px){
+  .profile .sub + .note > div { flex-direction: column; align-items: stretch !important; }
+  .profile .sub + .note .btn { width: 100%; justify-content: center; }
+  .profile .sub + .note .fine, .profile .sub + .note p { margin-top: 12px; }
+}
+/* Q: unclaimed profile has one action block (top); drop the duplicate side card */
+.profile .pgrid:has(.seed-side) { grid-template-columns: minmax(0, 720px); }
+.profile .seed-side { display: none; }
