@@ -1479,3 +1479,10 @@ summary { min-height: 44px; }
 .founding-box .field { margin: 0 0 8px; }
 .founding-msg { font-size: 14px; line-height: 1.45; }
 .founding-msg b { display: block; }
+.workmode { margin-bottom: 8px; }
+.workarea[hidden] { display: none; }
+.workarea { min-width: 0; }
+.workarea select, .workarea input[type=text], .workarea input:not([type]) { width: 100%; max-width: 100%; box-sizing: border-box; }
+.workmode label, .workarea .checks label { max-width: 100%; white-space: normal; text-align: left; }
+.workarea .two { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .workarea .two { grid-template-columns: 1fr 1fr; } }

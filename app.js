@@ -324,7 +324,7 @@
         el("div", { class: "typeline" }, [T.businessType[c.business_type] || c.business_type, isSeeded(c) ? null : (c.property_tiers || []).map((t) => T.propertyTiers[t]).join(" · ")].filter(Boolean).join(" · "), demoTag(c)),
         isSeeded(c) ? null : el("div", { class: "m", style: "margin:2px 0 4px" }, trustLine(c)),
         !isSeeded(c) && (c.specialties || []).length ? el("div", { class: "m", style: "margin:0 0 4px" }, "Skills: " + c.specialties.slice(0, 3).join(", ") + (c.specialties.length > 3 ? ` +${c.specialties.length - 3} more` : "")) : null,
-        el("div", { class: "meta" }, (c.towns || []).length ? townsText(c) + (c.remote_ok ? " · Remote OK" : "") : "Towns not provided", drive ? el("span", { class: "drive" }, ` · ${drive}`) : null, cohostPlatforms(c).length ? el("span", { class: "plats" }, cohostPlatforms(c).map((k) => el("span", { class: "plat" }, PLATFORM[k]))) : null),
+        el("div", { class: "meta" }, (c.towns || []).length ? townsText(c) + (c.remote_ok ? " · Remote OK" : "") : c.work_mode === "elsewhere" && c.region ? `${c.region}, ${c.country}` : c.work_mode === "remote" ? "Remote, anywhere" + ((c.languages || []).length ? " · " + c.languages.join(", ") : "") : "Towns not provided", drive ? el("span", { class: "drive" }, ` · ${drive}`) : null, cohostPlatforms(c).length ? el("span", { class: "plats" }, cohostPlatforms(c).map((k) => el("span", { class: "plat" }, PLATFORM[k]))) : null),
         el("div", { class: "meta2" }, isSeeded(c) ? "Public listing, not joined yet" : `${[expLine(c), styleLine(c)].filter(Boolean).join(" · ")}${c.capacity_open ? ` · room for ${c.capacity_open}` : c.capacity_open === 0 ? " · full" : ""}`),
         el("div", { class: "fee" }, isSeeded(c) ? el("span", { class: "nofee" }, "Fees on request") : [el("b", {}, feeText(c)), c.verified ? [" · ", verifiedBadge()] : null, foundingBadge(c) ? [" · ", foundingBadge(c)] : null, isPro(c) ? [" · ", proBadge()] : null])));
   }
@@ -2028,12 +2028,16 @@
       el("div", { class: "row-btns" }, el("a", { class: "btn primary lg", href: "/properties" }, "See properties looking for co-hosts"), el("a", { class: "btn lg", href: "/me", onclick: () => { WZ.cohost = {}; saveWz("cohost"); } }, "My dashboard")));
   }
 
+  const REMOTE_SERVICES = ["Guest messaging", "Pricing and calendar", "Listing and photo direction", "Reviews and reporting", "Coordinating local cleaners and handymen"];
+  const TIMEZONES = ["UTC-10 Hawaii", "UTC-8 US Pacific", "UTC-7 US Mountain", "UTC-6 US Central, Mexico", "UTC-5 US Eastern, Colombia", "UTC-4 Atlantic, Caribbean", "UTC-3 Brazil, Argentina", "UTC+0 UK, Ireland, Portugal", "UTC+1 Central Europe", "UTC+2 Eastern Europe, South Africa", "UTC+3 East Africa, Turkey", "UTC+5:30 India", "UTC+7 Thailand, Indonesia", "UTC+8 Philippines, Singapore", "UTC+10 Australia East", "UTC+12 New Zealand"];
+  const cap = (x) => String(x || "").trim().toLowerCase().replace(/(^|[^a-z0-9])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  function wireWorkMode(form) { const sync = () => { const m = (form.querySelector("input[name=work_mode]:checked") || {}).value || "poconos"; form.querySelectorAll(".workarea").forEach((x) => { x.hidden = !x.classList.contains("wa-" + m); }); }; form.addEventListener("change", (e) => { if (e.target.name === "work_mode") sync(); }); sync(); }
   // ---------- Founding places (migration 0051): 10 per county, one remote pool, 100 overall, real counts only ----------
-  const mktLabel = (m) => m === "remote" ? "remote co-hosts" : m + " County";
-  function foundingMarket(form) { const o = readForm(form); const towns = [].concat(o.towns || []); const c = towns.length ? (HM.townBySlug(towns[0]) || {}).county : null; return c || ((o.remote_ok || []).length ? "remote" : null); }
+  const mktLabel = (m) => m === "remote" ? "remote co-hosts" : HM.COUNTIES.includes(m) ? m + " County" : m;
+  function foundingMarket(form) { const o = readForm(form); if (o.work_mode === "remote") return "remote"; if (o.work_mode === "elsewhere") { const k = cap(o.country), r = cap(o.region); return k && r ? k + ", " + r : null; } const towns = [].concat(o.towns || []); const c = towns.length ? (HM.townBySlug(towns[0]) || {}).county : null; return c || ((o.remote_ok || []).length ? "remote" : null); }
   function foundingBlock(form, d) {
     const box = el("div", { class: "note founding-box", style: "margin-top:14px" });
-    let q = ""; try { q = new URLSearchParams(location.search).get("code") || ""; } catch (_) {}
+    let q = ""; try { q = new URLSearchParams(location.search).get("code") || ""; if (q) sessionStorage.setItem("ph_code", q); else q = sessionStorage.getItem("ph_code") || ""; } catch (_) {}
     const input = el("input", { name: "code", value: d.code || q, placeholder: "Optional", autocomplete: "off", autocapitalize: "characters", maxlength: 24, "aria-label": "Founding code" });
     const msg = el("div", { class: "founding-msg", "aria-live": "polite" });
     let board = null, t = null;
@@ -2041,8 +2045,8 @@
       const market = foundingMarket(form), code = input.value.trim(); d.code = code;
       if (!board && sb) { const r = await sb.rpc("founding_board"); board = r.data || null; }
       const row = board && (board.markets || []).find((x) => x.market === (market || "Monroe"));
-      const place = row ? `Founding places left in ${mktLabel(row.market)}: ${row.left} of ${board.cap}.` : "";
       let chk = null; if (code && sb) { const r = await sb.rpc("founding_check", { p_code: code, p_market: market }); chk = r.data; }
+      const place = row ? `Founding places left in ${mktLabel(row.market)}: ${row.left} of ${board.cap}.` : market && chk && chk.left != null ? `Founding places left in ${mktLabel(market)}: ${chk.left} of ${board ? board.cap : 10}.` : "";
       msg.replaceChildren();
       if (!code) { if (row && row.left > 0) msg.append(el("b", {}, place), el("span", {}, " Got a founding code from a post? Add it and every lead is free for 12 months.")); }
       else if (chk && chk.ok) msg.append(el("b", {}, "Founding co-host: every lead free for 12 months."), el("span", {}, ` ${place || ""} Your place is held when you press Join; Cathleen approves it with your profile.`));
@@ -2051,7 +2055,7 @@
       else if (chk) msg.append(el("b", {}, "That code is not valid."), el("span", {}, " You can still join: your first 20 leads are free."));
     };
     const later = () => { clearTimeout(t); t = setTimeout(() => { paint().catch(() => {}); }, 250); };
-    input.addEventListener("input", later); form.addEventListener("change", later);
+    form.addEventListener("input", later); form.addEventListener("change", later);
     box.append(field("Founding code", input), msg); later(); return box;
   }
   function viewJoinCohost(landing) {
@@ -2063,7 +2067,7 @@
     WZ_SEEN.cohost = true;
     const steps = short ? ["Join"] : ["Account", "Business", "Towns", "Work & fees", "About & review"]; const i = short ? 0 : Math.min(d.step || 0, 4);
     if (short) { funnel("join_view"); funnel(`join_step_${i + 1}`); }
-    const wrap = el("div", { class: "wrap wizard cohost-one" }, editing ? null : el("p", { class: "eyebrow" }, "Free to join \u00b7 Poconos co-hosts"), el("h1", {}, editing ? "Edit your co-host profile" : "Join as a co-host"), el("p", { class: "sub" }, short ? "Free to join, under a minute. Cathleen reads every profile herself, within one business day. Add your fees and photo after." : "Everything owners filter on, in five short steps. A complete profile ranks higher, gets approved faster and feeds your Leads desk."), short ? null : stepper(steps, i), short ? null : el("p", { class: "qstep-n" }, `Step ${i + 1} of ${steps.length}`));
+    const wrap = el("div", { class: "wrap wizard cohost-one" }, editing ? null : el("p", { class: "eyebrow" }, "Free to join \u00b7 Co-hosts everywhere"), el("h1", {}, editing ? "Edit your co-host profile" : "Join as a co-host"), el("p", { class: "sub" }, short ? "Free to join, under a minute. Cathleen reads every profile herself, within one business day. Add your fees and photo after." : "Everything owners filter on, in five short steps. A complete profile ranks higher, gets approved faster and feeds your Leads desk."), short ? null : stepper(steps, i), short ? null : el("p", { class: "qstep-n" }, `Step ${i + 1} of ${steps.length}`));
     const form = wizardForm();
     const back = (to) => el("button", { class: "btn", type: "button", onclick: () => stepBack("cohost", to, form) }, "Back");
     const next = (fn) => async (e) => { e.preventDefault(); const b = form.querySelector("button[type=submit]"); b.disabled = true; try { Object.assign(d, readForm(form)); if (fn) await fn(); d.step = i + 1; saveWz("cohost"); render(); } catch (err) { toast(err.message || String(err), "err"); b.disabled = false; } };
@@ -2077,19 +2081,29 @@
           el("div", { class: "two" }, field("Email", el("input", { type: "email", name: "email", required: true, autocomplete: "email", value: d.email || "" }), "For signing in. Owners never see it."), field("Mobile phone (optional)", el("input", { type: "tel", name: "phone", autocomplete: "tel", inputmode: "tel", placeholder: "(570) 555-0100", value: d.phone || S.profile?.phone || "" }), "Cathleen texts you when you are approved.")),
           field("Password", el("input", { type: "password", name: "password", required: true, minlength: 8, placeholder: "8+ characters", autocomplete: "new-password" }), "At least 8 characters.")),
         S.user ? field("Business name", el("input", { name: "business_name", required: true, value: d.business_name || "" }), "Working solo? Use your own name.") : null,
-        el("h3", { class: "form-sec" }, "Towns you serve"),
+        el("h3", { class: "form-sec" }, "Where do you work?"),
+        el("div", { class: "checks workmode" }, [["poconos", "The Poconos, PA"], ["elsewhere", "Somewhere else"], ["remote", "Remote, anywhere in the world"]].map(([v, l]) => el("label", {}, el("input", { type: "radio", name: "work_mode", value: v, checked: (d.work_mode || "poconos") === v }), l))),
+        el("div", { class: "workarea wa-poconos" }, el("h3", { class: "form-sec" }, "Towns you serve"),
         ...HM.COUNTIES.map((c) => { const ts = HM.TOWNS.filter((t) => t.county === c); const cnt = el("span", { class: "fine" }); const det = el("details", { class: "county", open: ts.some((t) => sel.includes(t.slug)) || (c === HM.COUNTIES[0] && !sel.length) }, el("summary", {}, el("b", {}, c + " County"), " ", cnt), checks("towns", ts.map((t) => [t.slug, t.name]), sel)); const upd = () => { const n = det.querySelectorAll("input:checked").length; cnt.textContent = n ? `${n} picked` : ""; }; det.addEventListener("change", upd); upd(); return det; }),
-        el("label", { class: "switch" }, el("input", { type: "checkbox", name: "remote_ok", value: "yes", checked: (d.remote_ok || []).includes("yes") }), "I can also manage Poconos homes remotely."),
+        el("label", { class: "switch" }, el("input", { type: "checkbox", name: "remote_ok", value: "yes", checked: (d.remote_ok || []).includes("yes") }), "I can also manage Poconos homes remotely.")),
+        el("div", { class: "workarea wa-elsewhere", hidden: true }, el("div", { class: "two" }, field("Country", el("input", { name: "country", autocomplete: "country-name", list: "ph-countries", value: d.country || "", placeholder: "Mexico" })), field("Region or city", el("input", { name: "region", value: d.region || "", placeholder: "Quintana Roo, or Playa del Carmen" }), "Type where you take homes. One place is enough; add more in your profile later.")),
+          el("datalist", { id: "ph-countries" }, ["United States", "Canada", "Mexico", "Costa Rica", "Dominican Republic", "Colombia", "United Kingdom", "Ireland", "Portugal", "Spain", "France", "Italy", "Greece", "Croatia", "Thailand", "Philippines", "Indonesia", "Australia", "New Zealand", "South Africa"].map((x) => el("option", { value: x })))),
+        el("div", { class: "workarea wa-remote", hidden: true }, el("h3", { class: "form-sec" }, "What can you do remotely?"), checks("remote_services", REMOTE_SERVICES, d.remote_services || []),
+          el("div", { class: "two" }, field("Languages you speak", el("input", { name: "languages", value: d.languages || "English", placeholder: "English, Spanish" }), "Separate with commas."), field("Your time zone", el("select", { name: "timezone" }, TIMEZONES.map((z) => el("option", { value: z, selected: (d.timezone || "UTC-5 US Eastern, Colombia") === z }, z)))))),
         foundingBlock(form, d),
         el("button", { class: "btn primary lg", type: "submit" }, "Join as a co-host"), el("p", { class: "fine", style: "text-align:left;margin:8px 0 0" }, "Free. No card. Your email, phone and password are never shown to owners. Fees, style and photos come after, in Finish your profile."));
+      wireWorkMode(form);
       form.onsubmit = async (e) => { e.preventDefault(); const b = form.querySelector("button[type=submit]"); b.disabled = true;
         try { if (!sb) throw new Error("Accounts are offline in this preview."); const o = readForm(form); Object.assign(d, o);
-          if (!(o.towns || []).length && !(o.remote_ok || []).length) throw new Error("Pick at least one town or remote.");
+          const mode = o.work_mode || "poconos"; d.work_mode = mode;
+          if (mode === "poconos" && !(o.towns || []).length) throw new Error("Pick at least one town, or choose Somewhere else or Remote above.");
+          if (mode === "elsewhere" && (!(o.country || "").trim() || !(o.region || "").trim())) throw new Error("Type your country and the region or city where you work.");
+          if (mode === "remote" && !(o.remote_services || []).length) throw new Error("Tick at least one thing you can do remotely.");
           let ph = null; if (o.phone) { ph = usPhone(o.phone); if (!ph) throw new Error("Enter a US mobile number, like (570) 555-0100, or leave it empty."); d.phone = ph; }
           await ensureAccount(d, "cohost"); if (!S.user) throw new Error("Could not sign you in. Try again.");
-          const towns = [].concat(d.towns || []); const dn = d.display_name || shortName(d.full_name || S.profile?.full_name || "") || "Co-host";
-          const row = { user_id: S.user.id, slug: d.business_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.random().toString(36).slice(2, 6), business_name: d.business_name, display_name: dn, business_type: "solo", headline: null, towns, counties: [...new Set(towns.map((t) => (HM.townBySlug(t) || {}).county).filter(Boolean))], remote_ok: (d.remote_ok || []).includes("yes"), invite_code: (d.code || "").trim().toUpperCase() || null, years_experience: 0, properties_managed: 0, hosting_style: [], property_tiers: [], services: [...T.services], specialties: [], capacity_open: 1, capacity_when: "now", accepting_clients: true, fee_model: "percentage", fee_low: null, fee_high: null, portfolio: [], hue: Math.floor(Math.random() * 360) };
-          track("cohost_profile_submitted", { towns: towns.length, short: true }); track("join_submit");
+          const towns = mode === "poconos" ? [].concat(d.towns || []) : []; const dn = d.display_name || shortName(d.full_name || S.profile?.full_name || "") || "Co-host";
+          const row = { user_id: S.user.id, slug: d.business_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.random().toString(36).slice(2, 6), business_name: d.business_name, display_name: dn, business_type: "solo", headline: null, towns, counties: [...new Set(towns.map((t) => (HM.townBySlug(t) || {}).county).filter(Boolean))], remote_ok: mode === "remote" || (mode === "poconos" && (d.remote_ok || []).includes("yes")), work_mode: mode, country: mode === "elsewhere" ? cap(d.country) : null, region: mode === "elsewhere" ? (d.region || "").trim() : null, remote_services: mode === "remote" ? [].concat(d.remote_services || []) : [], languages: mode === "remote" ? String(d.languages || "English").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 8) : [], timezone: mode === "remote" ? d.timezone || null : null, invite_code: (d.code || "").trim().toUpperCase() || null, years_experience: 0, properties_managed: 0, hosting_style: [], property_tiers: [], services: [...T.services], specialties: [], capacity_open: 1, capacity_when: "now", accepting_clients: true, fee_model: "percentage", fee_low: null, fee_high: null, portfolio: [], hue: Math.floor(Math.random() * 360) };
+          track("cohost_profile_submitted", { towns: towns.length, short: true, mode }); track("join_submit");
           const { error } = await sb.from("cohost_profiles").insert(row).select().single(); if (error) throw error;
           { await sb.from("profiles").update({ role: S.profile?.role === "owner" ? "both" : "cohost", ...(ph ? { phone: ph } : {}) }).eq("id", S.user.id); }
           WZ.cohost = { done: true }; saveWz("cohost"); await loadMe(); await loadData(); render();
