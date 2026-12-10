@@ -1070,3 +1070,15 @@ img { max-width: 100%; height: auto; }
 .chip.mk-reported { background: var(--warn-bg); color: var(--warn); }
 .chip.mk-unknown { background: var(--chip); color: var(--ink-3); }
 @media (max-width: 600px) { .doc h2 { margin-top: var(--sp-4); } }
+
+/* Q: calculator and market (v2) */
+.calc-banner .page-banner { aspect-ratio: 5 / 1; max-height: 220px; margin: 8px 0 24px; }
+.calc-bar { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-3); margin: 0 0 var(--sp-4); }
+.calc-bar label { display: flex; flex-direction: column; gap: 6px; }
+.calc-bar label > span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.calc-bar .fbtn { min-height: 44px; background: #fff; }
+.calc-bar input.fbtn { width: 96px !important; }
+.price-tile .big { font-size: var(--fs-3xl); }
+@media (max-width: 760px) { .calc-bar label, .calc-bar select { width: 100%; } .calc-bar input.fbtn { width: 100% !important; } .calc-banner .page-banner { aspect-ratio: 16 / 7; } }
+.market-page .mk h1 { line-height: 1.15; }
+.market-page .mk .eyebrow { margin-bottom: var(--sp-2); }

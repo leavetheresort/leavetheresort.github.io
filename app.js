@@ -645,7 +645,7 @@
       el("div", { class: "results-hd" }, el(page ? "h1" : "h2", {}, page ? "What do co-hosts charge in your town?" : "Look up your market")),
       el("p", { class: "mk-lead" }, page ? "Pick your town or county for real co-host fees, typical revenue, and how many co-hosts and owners are active there." : "Pick a market to see co-host fees for owners and average revenue for co-hosts, plus how many co-hosts serve it and how many owners are looking."),
       el("div", { class: "mk-box" }, el("label", { class: "mk-field" }, go, input), list), out,
-      page ? el("p", { class: "fine mk-cta", style: "text-align:left;margin-top:20px" }, "Want a number for your own home? ", el("a", { href: "/check", style: "text-decoration:underline;font-weight:600" }, "Check my listing, free"), ".") : null);
+      page ? el("p", { class: "fine mk-cta", style: "text-align:left;margin-top:20px" }, "Want a number for your own home? ", el("a", { href: "/check", style: "text-decoration:underline;font-weight:600" }, "Check my listing, free")) : null);
   }
 
   // ---------- Views ----------
@@ -1233,11 +1233,11 @@
 
   function viewCalculator() {
     const qs = new URLSearchParams(location.search);
-    const st = { town: qs.get("town") || CALC.town || "", beds: +(qs.get("beds") || CALC.beds || 3) };
+    const st = { town: qs.get("town") || CALC.town || "lake-harmony", beds: +(qs.get("beds") || CALC.beds || 3) };
     setMeta("Co-host fee calculator · what Poconos co-hosts charge · Pairhost", "Pick a Poconos town and bedrooms to see the local co-host fee range, from the fees live co-hosts publish on Pairhost.");
     const main = el("div", { class: "wrap board", style: "max-width:960px" });
-    main.append(pageBanner(HOMES[3]));
-    main.append(el("div", { class: "board-hd" }, el("div", {}, el("h1", {}, "What do co-hosts charge in the Poconos?"), el("p", {}, "Pick your town and bedrooms. The range comes from the fees live Pairhost co-hosts publish."))));
+    main.append(el("div", { class: "calc-banner" }, pageBanner(HOMES[3])));
+    main.append(el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Fee calculator"), el("h1", {}, "What do co-hosts charge in the Poconos?"), el("p", {}, "Pick your town and bedrooms. The range comes from the fees live Pairhost co-hosts publish."))));
     const ts = townSelect("town", st.town, { any: "Choose a town" }); const beds = el("input", { type: "number", name: "beds", min: 0, max: 20, value: st.beds, style: "width:90px" });
     const out = el("div", {});
     const draw = () => {
@@ -1246,7 +1246,7 @@
       if (!S.loaded) { out.append(skeletonGrid()); return; }
       const r = calcFees(CALC.town, CALC.beds);
       const tn = r.town ? r.town.name : CALC.town;
-      const scopeNote = r.scope === "town" ? `${r.pool.length} live co-host${r.pool.length === 1 ? "" : "s"} serve ${tn}.` : r.scope === "county" ? `No co-host lists ${tn} yet, so this is the ${r.town.county} County range (${pl(r.pool.length, "co-host", "co-hosts")}).` : `No co-host lists ${tn} yet, so this is the Poconos-wide range (${pl(r.pool.length, "co-host", "co-hosts")}).`;
+      const scopeNote = r.scope === "town" ? `${r.pool.length} live co-host${r.pool.length === 1 ? "" : "s"} ${r.pool.length === 1 ? "serves" : "serve"} ${tn}.` : r.scope === "county" ? `No co-host lists ${tn} yet, so this is the ${r.town.county} County range (${pl(r.pool.length, "co-host", "co-hosts")}).` : `No co-host lists ${tn} yet, so this is the Poconos-wide range (${pl(r.pool.length, "co-host", "co-hosts")}).`;
       const fmtPct = (x) => x.low === x.high ? `${x.low}%` : `${rg(x.low, x.high, " to ")}%`;
       const tiles = el("div", { class: "split", style: "grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:0 0 8px" });
       if (r.pctRange) tiles.append(el("div", { class: "tile price-tile" }, el("h3", {}, "Percentage of revenue"), el("div", { class: "big" }, fmtPct(r.pctRange), el("small", {}, `of booking revenue · ${r.pctRange.n} co-host${r.pctRange.n === 1 ? "" : "s"}`)), r.dollars ? el("p", {}, `About ${rg(money(r.dollars.low), money(r.dollars.high), " to ")} a year, or ${rg(money(r.dollars.low / 12), money(r.dollars.high / 12), " to ")} a month, on a ${CALC.beds} BR earning around ${money(r.revenue)}.`) : null));
@@ -1260,7 +1260,7 @@
         el("div", { class: "tile", style: "margin-top:24px;text-align:center;background:var(--bg-soft);border-color:var(--bg-soft)" }, el("h3", {}, "Get real quotes, free"), el("p", {}, `Tell co-hosts serving ${tn} about your ${CALC.beds} BR. They pitch with their exact fee, onboarding terms and a plan. Three quotes within 48 hours, or Pairhost finds them.`), el("div", { class: "row-btns", style: "justify-content:center" }, el("a", { class: "btn primary lg", href: "/join/owner?mode=private", onclick: () => { startPrivate(); Object.assign(WZ.owner, { town_slug: CALC.town, bedrooms: CALC.beds }); saveWz("owner"); track("calculator_private_start", { town: CALC.town }); } }, "I have a co-host: search quietly"), el("a", { class: "btn lg", href: "/join/owner", onclick: () => { const base = (WZ.owner || {}).step >= 3 || (WZ.owner || {}).mode === "private" ? {} : (WZ.owner || {}); WZ.owner = { ...base, town_slug: CALC.town, bedrooms: CALC.beds }; saveWz("owner"); track("calculator_get_quotes", { town: CALC.town, beds: CALC.beds }); } }, "Get quotes"))));
     };
     ts.onchange = draw; beds.oninput = draw;
-    main.append(el("div", { class: "filters", style: "position:static;border:0;padding:0 0 16px" }, el("div", { class: "wrap", style: "padding:0;align-items:center" }, el("label", { style: "display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600" }, "Town", ts), el("label", { style: "display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600" }, "Bedrooms", beds))), out);
+    main.append(el("div", { class: "calc-bar" }, el("label", {}, el("span", {}, "Town"), ts), el("label", {}, el("span", {}, "Bedrooms"), beds)), out);
     ts.className = "fbtn"; beds.className = "fbtn";
     draw(); if (!S.loaded) loadData().then(() => { if (document.body.contains(out)) draw(); });
     return main;
