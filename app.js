@@ -1153,6 +1153,27 @@
       p.unread.length ? el("p", { class: "fine grade-unread" }, "Could not read: " + p.unread.join(", ") + (p.score == null ? ". Not scored, not guessed." : ".")) : null,
       p.key === "reviews" && f.rating != null && f.rating < 4.8 ? el("p", { class: "grade-flag" }, "Flagged: rating under 4.8") : null,
       el("p", { class: "grade-fix" }, el("b", {}, "Fix: "), p.fix));
+    // Booking terms only show once dates are chosen, so the public page rarely gives them. The owner can type them in
+    // (nothing is sent or stored) and the part is scored here with the same rules as _shared/grade.ts scoreTerms.
+    const termsScore = (mn, cf, nr) => {
+      let s = 0, max = 0; const facts = [];
+      if (mn != null) { max += 50; s += mn <= 2 ? 50 : mn === 3 ? 38 : mn === 4 ? 22 : 10; facts.push(`${mn}-night minimum`); }
+      if (cf != null) { facts.push(`$${cf} cleaning fee`); if (nr > 0) { max += 50; const ratio = cf / (nr * 3); s += ratio <= 0.15 ? 50 : ratio <= 0.25 ? 36 : ratio <= 0.35 ? 20 : 8; facts.push(`about ${Math.round(ratio * 100)}% of a 3-night stay`); } }
+      if (!max) return null;
+      const score = Math.round((s / max) * 100);
+      return { score, grade: score >= 90 ? "A" : score >= 80 ? "B" : score >= 70 ? "C" : score >= 60 ? "D" : "F", facts, fix: mn != null && mn > 2 ? "Lower your minimum stay to 2 nights outside holidays and weekends; short gaps fill at the last minute." : "Keep your cleaning fee under 15% of a typical 3-night stay, or fold it into the nightly rate." };
+    };
+    const termsForm = (onScored) => {
+      const mk = (ph, label) => el("input", { type: "number", min: 0, step: 1, inputmode: "decimal", placeholder: ph, "aria-label": label });
+      const mn = mk("2", "Minimum nights"), cf = mk("150", "Cleaning fee in dollars"), nr = mk("300", "Typical nightly rate in dollars");
+      const val = (i) => (i.value === "" ? null : Math.max(0, Number(i.value)));
+      return el("form", { class: "form terms-form", novalidate: true, onsubmit: (e) => {
+        e.preventDefault(); const r = termsScore(val(mn), val(cf), val(nr));
+        if (!r) return toast("Add your minimum nights, or a cleaning fee with your nightly rate", "err");
+        funnel("grade_terms_entered"); onScored(r);
+      } }, el("p", { class: "hint", style: "margin:0" }, "Airbnb shows these only once dates are picked. Type them from your own calendar to score this part. Nothing is sent or saved."),
+        el("div", { class: "two" }, field("Minimum nights", mn), field("Cleaning fee ($)", cf)), field("Typical nightly rate ($)", nr), el("button", { class: "btn", type: "submit" }, "Score my booking terms"));
+    };
     const showGrade = async (r) => {
       const f = r.facts, g = r.grade, plat = PLAT[r.platform] || "Listing";
       setMeta(g.grade ? `${g.grade} for ${f.title || "your listing"} · Pairhost listing check` : "Listing check · Pairhost", g.overall != null ? `Overall ${g.overall} out of 100 on ${g.scored_parts} of 5 parts: title, photos, reviews, amenities, booking terms. Free listing check by Pairhost.` : "Free listing check by Pairhost.", "/check");
@@ -1162,6 +1183,18 @@
         el("div", {}, el("p", { class: "eyebrow" }, "Your listing report card"), el("h2", {}, f.title || "Your listing"), el("p", { class: "hint", style: "margin:4px 0 0" }, bits),
           el("p", { class: "hint", style: "margin:2px 0 0" }, g.overall != null ? `${g.overall} out of 100, scored on ${g.scored_parts} of 5 parts.${g.scored_parts < 5 ? " The rest could not be read from the public page, so they are not scored." : ""}` : "We could not read enough of the public page to score it.")));
       const cards = el("div", { class: "grade-cards" }, g.parts.map((p) => gradeCard(p, f)));
+      const tp = g.parts.find((p) => p.key === "terms");
+      if (tp && tp.score == null) {
+        const tcard = cards.children[g.parts.indexOf(tp)];
+        tcard.append(termsForm((t) => {
+          const np = { ...tp, score: t.score, grade: t.grade, facts: t.facts, unread: [], fix: t.fix };
+          tcard.replaceWith(gradeCard(np, f));
+          const scored = g.parts.map((p) => (p === tp ? t.score : p.score)).filter((x) => x != null);
+          const ov = Math.round(scored.reduce((a, b) => a + b, 0) / scored.length), lt = ov >= 90 ? "A" : ov >= 80 ? "B" : ov >= 70 ? "C" : ov >= 60 ? "D" : "F";
+          const big = hero.querySelector(".grade-big"); if (big) { big.textContent = lt; big.className = "grade-big g-" + lt; }
+          const hn = hero.querySelectorAll("p.hint")[1]; if (hn) hn.textContent = `${ov} out of 100, scored on ${scored.length} of 5 parts, with the booking terms you entered.`;
+        }));
+      }
       const fixes = el("div", { class: "grade-fixes" }, el("h3", {}, "Your top fixes"), el("ol", {}, g.fixes.map((x) => el("li", {}, x))));
       const ai = r.ai_fixes && r.ai_fixes.length ? el("div", { class: "grade-fixes" }, el("h3", {}, "Title and description ideas"), el("p", { class: "fine", style: "margin:0 0 6px" }, "Written by AI from the facts above, not from your whole page."), el("ol", {}, r.ai_fixes.map((x) => el("li", {}, x)))) : null;
       // Shared address: an HTML page with the grade in its link preview (crawlers do not run JS), which then sends people to /check?l=<id>.
