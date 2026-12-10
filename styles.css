@@ -1222,3 +1222,5 @@ img { max-width: 100%; height: auto; }
 .check-result + .split + form > h3{margin:var(--sp-3) 0 0;font-size:var(--fs-xl)}
 .check-result + .split + form > .check-who{margin:calc(var(--sp-1) * -1) 0 0}
 .check-result + .split + form > .fine{line-height:1.5;margin:0}
+
+.pf-filters .wrap { flex-wrap: wrap; overflow: visible; }
