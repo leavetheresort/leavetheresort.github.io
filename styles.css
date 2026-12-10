@@ -1282,3 +1282,8 @@ footer .ft-towns a { display: inline-block; padding: 6px 0; font-size: 14px; }
 table.sweep{border-collapse:collapse;width:100%;max-width:30rem;margin:.5rem 0 1rem}
 table.sweep th,table.sweep td{text-align:left;padding:.55rem .75rem .55rem 0;border-bottom:1px solid var(--line,#e8dfe3);font-variant-numeric:tabular-nums}
 table.sweep th{font-weight:600;font-size:.9em}
+/* Q: pricing page rhythm. The generic .split padding left 90px gaps between tiers on phones. */
+.price-doc .split{padding:0 0 var(--sp-3);gap:var(--sp-3)}
+.price-doc .price-owner{margin:var(--sp-2) 0 var(--sp-4)}
+.price-doc .fine{margin-top:var(--sp-2)}
+@media (max-width:600px){.price-doc .split{padding-bottom:var(--sp-2);gap:var(--sp-2)}.price-doc .price-tile{padding:var(--sp-3)}}
