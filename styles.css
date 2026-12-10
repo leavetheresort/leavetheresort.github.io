@@ -1328,3 +1328,6 @@ table.sweep th{font-weight:600;font-size:.9em}
 .pf-proj-cta p{margin:0;color:var(--muted,#5F4A53)}
 .pf-proj-btns{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:600px){.pf-proj-btns{width:100%}.pf-proj-btns .btn{flex:1 1 100%;text-align:center}}
+
+.doc .doc-note { margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-3); border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 14px; background: #FBF6F8; }
+.doc .doc-note p { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-body); }
