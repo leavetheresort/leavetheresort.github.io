@@ -1066,7 +1066,8 @@ img { max-width: 100%; height: auto; }
 .doc .doc-checks { display: grid; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
 .doc .doc-checks label { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); line-height: 1.5; }
 .doc .doc-checks input { margin-top: 3px; accent-color: var(--brand); flex: none; }
-.doc .doc-cta { margin: var(--sp-3) 0 var(--sp-4); }
+.doc .doc-cta { margin: var(--sp-3) 0 var(--sp-4); display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+@media (max-width: 600px) { .doc .doc-cta .btn { flex: 1 1 100%; text-align: center; } }
 .doc .rule-card { break-inside: avoid; }
 .doc .rule-card .found { font-size: var(--fs-sm); color: var(--ink-body); }
 .doc .rule-card p { margin: 0 0 6px; }
