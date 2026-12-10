@@ -1453,3 +1453,8 @@ summary { min-height: 44px; }
 .gr-card .top h3 { overflow-wrap: anywhere; }
 .grade-chip.big { font-size: 20px; padding: 4px 14px; flex: none; }
 @media (max-width: 420px) { .rq-stats { gap: 6px; } .rq-stat { padding: 8px 2px; } }
+
+.trustlist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.trustlist li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid #e5e7eb; font-size: 14px; }
+.trustlist li.yes { border-left-color: var(--brand, #0d9488); }
+.trustlist li span { color: #555; }
