@@ -67,6 +67,10 @@
     let v = localStorage.getItem("sh_vid"); if (!/^[0-9a-f]{24}$/.test(v || "")) { v = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("sh_vid", v); }
     return { id: v, team: localStorage.getItem("sh_team") === "1" }; } catch (_) { return { id: null, team: false }; } })();
   // First-touch source (utm_source) so outreach links show up by channel in the Monday report.
+  // Client error log: uncaught errors and rejected promises go to events as client_error (5 per page load, deduped), read by the /admin Errors card.
+  (function () { let n = 0; const seen = new Set(); const log = (msg, where) => { try { msg = String(msg || "").slice(0, 200); const k = msg + where; if (n >= 5 || seen.has(k) || /^Script error\.?$/.test(msg)) return; seen.add(k); n++; track("client_error", { msg, where: String(where || "").slice(0, 120), v: (window.SH_CONFIG && SH_CONFIG.release) || "" }); } catch (_) {} };
+    window.addEventListener("error", (e) => log(e.message, (e.filename || "").split("/").pop() + ":" + (e.lineno || 0)));
+    window.addEventListener("unhandledrejection", (e) => { const r = e.reason; log(r && r.message ? r.message : r, "promise"); }); })();
   function trackSrc() { try { const t = readTouch().utm_source || new URLSearchParams(location.search).get("utm_source") || ""; return /^[a-z0-9_-]{1,40}$/i.test(t) ? t.toLowerCase() : ""; } catch (_) { return ""; } }
   function track(name, props) { try { if (sb) sb.from("events").insert({ user_id: S.user?.id || null, name, props: { ...(props || {}), ...(trackSrc() ? { src: trackSrc() } : {}), ...(VISITOR.id ? { vid: VISITOR.id } : {}), ...(VISITOR.team ? { team: true } : {}) }, path: curPath() }).then(() => {}); } catch (_) {} }
   // Phone photos are often HEIC and 3 to 8 MB; the bucket takes jpeg/png/webp under 5 MB. Anything large or in another
@@ -2152,6 +2156,16 @@
     };
     load(); return host;
   }
+  function adminErrorsSection() {
+    const host = el("div", { class: "dash-sec" });
+    sb.from("events").select("props,created_at").eq("name", "client_error").gte("created_at", new Date(Date.now() - 7 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(1000).then(({ data }) => {
+      const m = new Map(); (data || []).filter((r) => !(r.props && r.props.team)).forEach((r) => { const k = (r.props.msg || "?") + "|" + (r.props.where || ""); const o = m.get(k) || { msg: r.props.msg || "?", where: r.props.where || "", n: 0, vids: new Set(), last: r.created_at }; o.n++; if (r.props.vid) o.vids.add(r.props.vid); m.set(k, o); });
+      const rows = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 10);
+      host.replaceChildren(el("div", { class: "results-hd" }, el("h2", {}, "Errors, last 7 days"), el("span", { class: "count" }, "Uncaught browser errors")),
+        rows.length ? el("div", { class: "posts" }, rows.map((x) => el("div", { class: "post" }, el("div", { class: "top" }, el("h3", {}, x.msg), el("span", { class: "st live" }, `${x.n} times · ${x.vids.size || 1} visitors`)), el("p", { class: "fine" }, `${x.where} · last ${new Date(x.last).toLocaleString()}`)))) : el("p", { class: "hint" }, "No errors logged yet."));
+    });
+    return host;
+  }
   function adminMarketsSection() {
     const host = el("div", { class: "dash-sec" });
     sb.rpc("admin_markets").then(({ data }) => { const rows = data || [];
@@ -2531,6 +2545,7 @@
     main.append(needsPitchesSection());
     main.append(adminLeadsSection());
     main.append(adminMarketsSection());
+    main.append(adminErrorsSection());
     main.append(resetRequestsSection());
     main.append(contactsSection());
     const act = async (fn, msg) => { const { error } = await fn(); if (error) return toast(error.message, "err"); toast(msg); await loadData(); rerender(); };
