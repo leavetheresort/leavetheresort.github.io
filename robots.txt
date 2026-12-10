@@ -9,6 +9,7 @@ Disallow: /properties
 Disallow: /projects
 Disallow: /compare/
 Disallow: /handover/
+Disallow: /request/
 Disallow: /claim/
 Disallow: /preferences
 Disallow: /signin

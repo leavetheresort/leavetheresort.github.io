@@ -1058,11 +1058,29 @@
   async function sendQuoteRequest(o, from) {
     const kind = contactKind(o.contact); if (!kind) throw new Error("Enter a mobile phone number or an email address.");
     if (!sb) throw new Error("Quotes are offline in this preview.");
-    const meta = { ...mkMeta({}), phone: kind === "phone" ? o.contact.trim() : null, kind: "quote_request", from, bedrooms: o.beds, link: o.link || null, card: o.card || null };
+    const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const meta = { ...mkMeta({}), phone: kind === "phone" ? o.contact.trim() : null, status_token: token, kind: "quote_request", from, bedrooms: o.beds, link: o.link || null, card: o.card || null };
     const { error } = await sb.from("waitlist").insert({ email: kind === "email" ? o.contact.trim() : "", side: `Owner quote request, ${o.beds} BR${kind === "phone" ? ", " + o.contact.trim() : ""}`, town_slug: o.town, source: from, meta });
     if (error) throw new Error(error.message);
+    return token;
   }
-  const quoteDone = () => el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "Two local quotes are on the way"), el("p", { class: "lead" }, "Pairhost will send two quotes from vetted co-hosts in your town, usually within 48 hours. No account needed yet."));
+  const quoteDone = (token) => el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "Two local quotes are on the way"), el("p", { class: "lead" }, "Pairhost will send two quotes from vetted co-hosts in your town, usually within 48 hours. No account needed yet."),
+    token ? el("div", { class: "note" }, el("b", {}, "Follow your request: "), el("a", { href: `/request/${token}` }, "see who has been offered it and who replied"), ". Save this private link; anyone with it can see the status (never your contact details).") : null);
+  async function viewRequest(token) {
+    setMeta("Your request · Pairhost", "Follow your co-host quote request.", "/request"); const m = document.head.querySelector('meta[name="robots"]') || document.head.appendChild(Object.assign(document.createElement("meta"), { name: "robots" })); m.content = "noindex";
+    const wrap = el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your request"), el("h1", {}, "Where your quote request stands"))));
+    const body = el("div", { class: "card", style: "padding:18px" }); wrap.append(body);
+    const { data: s } = sb ? await sb.rpc("lead_status", { p_token: token || "" }) : { data: null };
+    if (!s) { body.replaceChildren(el("h2", {}, "We could not find that request"), el("p", {}, "Check the link you saved, or ", el("a", { href: "/check" }, "start a new one"), ".")); return wrap; }
+    const days = Math.max(0, Math.floor((Date.now() - new Date(s.created_at)) / 864e5)); const where = s.town_slug ? HM.townName(s.town_slug) : "your town"; const acc = s.accepted || [];
+    const row = (k, v) => el("div", { style: "display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e5e7eb" }, el("span", {}, k), el("b", {}, String(v)));
+    body.replaceChildren(el("h2", {}, acc.length ? `${acc.length} co-host${acc.length > 1 ? "s" : ""} accepted your request` : s.offered ? `Offered to ${s.offered} co-host${s.offered > 1 ? "s" : ""} in ${where}` : `Finding co-hosts in ${where}`),
+      el("p", { class: "fine", style: "margin:0 0 8px;text-align:left" }, `Sent ${days ? days + " day" + (days > 1 ? "s" : "") + " ago" : "today"}. Most co-hosts reply within a day.`),
+      row("Offered to", s.offered), row("Passed or timed out", s.passed), row("Questions asked", s.questions), row("Answered", s.answered), row("Accepted", acc.length),
+      acc.length ? el("p", { class: "note", style: "margin-top:12px" }, "Accepted by: ", acc.join(", "), ". They will contact you using the details you left.") : el("p", { class: "fine", style: "text-align:left;margin-top:12px" }, "Nothing to do. We pass the request to the next co-host if one does not reply in 24 hours."),
+      el("p", { style: "margin-top:12px" }, el("a", { class: "btn", href: "/join/owner?mode=private" }, "Make an account to follow this in an inbox")));
+    return wrap;
+  }
   // Lead card: optional answers a co-host sees on the masked lead (no address, no name, no listing link).
   function leadCardFields() {
     const sel = (name, label, opts) => field(label, el("select", { name }, el("option", { value: "" }, "Not sure"), ...opts.map((o) => el("option", { value: o }, o))));
@@ -1118,7 +1136,7 @@
       const c = el("input", { name: "contact", required: true, autocomplete: "tel", inputmode: "text", placeholder: "Mobile phone or email", "aria-label": "Mobile phone or email" });
       const lc = leadCardFields();
       const btn = el("button", { class: "btn primary lg", type: "submit" }, "Send me two local co-host quotes");
-      const q = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); btn.disabled = true; try { await sendQuoteRequest({ town: slug, beds: n, link: linkVal, contact: c.value, card: lc.read() }, "check"); funnel("check_contact"); q.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
+      const q = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); btn.disabled = true; try { const tk = await sendQuoteRequest({ town: slug, beds: n, link: linkVal, contact: c.value, card: lc.read() }, "check"); funnel("check_contact"); q.replaceWith(quoteDone(tk)); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
         el("h3", {}, "Get two local quotes, free"), f.matches.length ? el("p", { class: "check-who" }, "Co-hosts who serve this area: ", ...f.matches.flatMap((m, i) => [i ? ", " : "", el("a", { href: `/cohost/${m.slug}` }, m.business_name)])) : null, c, lc.box, btn, el("p", { class: "fine", style: "text-align:left" }, "Free. No account yet. We use this only to send your quotes. ", el("a", { href: "/privacy", style: "text-decoration:underline" }, "Privacy")));
       const keep = f.pctRange && rev ? rg(money(rev.low * (1 - f.pctRange.high / 100)), money(rev.high * (1 - f.pctRange.low / 100)), " to ") : null;
       return el("div", {}, el("div", { class: "check-result" }, el("p", { class: "eyebrow" }, `${n} BR in ${name}`), keep ? el("h2", {}, "You would keep about ", el("span", {}, keep), " a year") : el("h2", {}, f.pctRange ? "Co-hosts near " + name + " charge about " : "Here is what co-hosting costs in ", f.pctRange ? el("span", {}, f.pctRange.low === f.pctRange.high ? f.pctRange.low + "%" : f.pctRange.low + "% to " + f.pctRange.high + "%") : name), el("p", { class: "hint", style: "margin:6px 0 0" }, "Figures come from Pairhost's own data. An estimate, not a guarantee."), noRev ? el("p", { class: "hint", style: "margin:4px 0 0" }, noRev) : null), tiles, q);
@@ -1229,7 +1247,7 @@
       el("button", { class: "btn primary lg", type: "button", onclick: () => { if (!ts.value) return toast("Choose a town", "err"); funnel("quote_step_2", { mode: "new" }); s1.hidden = true; s2.hidden = false; beds.focus(); } }, "Next"),
       el("p", { class: "fine", style: "text-align:left" }, "Free. Want numbers first? ", el("a", { href: "/check", style: "text-decoration:underline" }, "Check my listing")));
     const form = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!ts.value) { s2.hidden = true; s1.hidden = false; return toast("Choose a town", "err"); } if (beds.value === "") return toast("Enter the bedrooms", "err"); btn.disabled = true;
-      try { await sendQuoteRequest({ town: ts.value, beds: Math.max(0, +beds.value || 0), link: link.value.trim(), contact: c.value }, "quote"); track("quote_submit", { mode: "new" }); form.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
+      try { const tk = await sendQuoteRequest({ town: ts.value, beds: Math.max(0, +beds.value || 0), link: link.value.trim(), contact: c.value }, "quote"); track("quote_submit", { mode: "new" }); form.replaceWith(quoteDone(tk)); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
       s1, s2);
     form.addEventListener("focusin", () => funnel("quote_step_1", { mode: "new" }));
     return el("div", { class: "wrap board quote-one", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Free co-host quotes"), el("h1", {}, "Get two local co\u2011host quotes"), el("p", {}, "Pick your town, then two quick details. Two vetted Poconos co-hosts send you their fees. Free, no account."))), form, el("div", { class: "trust-rule" }, el("p", {}, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself.")));
@@ -2657,6 +2675,7 @@
     else if (route === "market") app.append(viewMarket());
     else if (route === "check") app.append(viewCheck());
     else if (route === "owner-leads") app.append(viewOwnerLeads());
+    else if (route === "request") app.append(await viewRequest(arg));
     else if (route === "calculator") app.append(viewCalculator());
     else if (route === "help") app.append(viewHelp());
     else if (route === "handover") app.append(await viewHandover(arg));
