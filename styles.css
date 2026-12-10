@@ -999,3 +999,10 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
 @media (max-width:760px){.seed-side{display:none}}
 .check-who { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; line-height: 1.5; } .check-who a { text-decoration: underline; font-weight: 600; color: inherit; }
 .check-result { margin-top: 20px; } .check-result .hint { font-size: 14px; }
+
+/* pricing revamp */
+.price-owner { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin: 8px 0 32px; }
+.price-owner h3 { margin: 0 0 6px; } .price-owner p { margin: 0; color: var(--ink-2); max-width: 520px; }
+.price-owner .btn { flex: 0 0 auto; }
+.price-sub { font-size: 22px; margin: 0 0 4px; }
+@media (max-width: 600px) { .price-owner .btn { width: 100%; justify-content: center; } }
