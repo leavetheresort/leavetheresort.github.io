@@ -976,3 +976,11 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
   footer .ft-col a { display: block; padding: 8px 0; min-height: 40px; box-sizing: border-box; }
   footer { padding: 32px 0 40px; }
 }
+
+.card.compact{display:block;padding:12px 16px;min-height:0}
+.card.compact .name{font-weight:600;font-size:15px}
+.card.compact .meta2{font-size:12px;color:#6a6a6a;margin-top:2px}
+.town-list{display:grid;gap:8px;margin:8px 0}
+.town-sub{font-size:15px;margin:24px 0 6px;color:#6a6a6a}
+.town-list .card.compact{border:1px solid #eee;border-radius:12px}
+.town-more{margin:8px 0 0}
