@@ -1373,3 +1373,5 @@ table.sweep th{font-weight:600;font-size:.9em}
 .tile.strength { margin-top: 16px; }
 .tile.strength li { flex-wrap: wrap; }
 .tile.strength li > :nth-child(3) { flex-basis: 100%; padding-left: 26px; margin-top: -4px; }
+
+.town-chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line,#e6d9dd);background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}.town-chip:active,.town-chip:hover{border-color:#a43f5e;color:#a43f5e}
