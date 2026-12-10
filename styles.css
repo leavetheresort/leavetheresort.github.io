@@ -1046,3 +1046,27 @@ img { max-width: 100%; height: auto; }
 
 /* Q town pass: tighter rhythm below the featured grid */
 .town-hd~.grid{padding-bottom:0;margin-bottom:var(--sp-2)}
+
+/* Long-form pages (/switching, /buyers): one reading column, tokens only (Q, Dec 9 2026) */
+.board.doc { max-width: 760px; margin-left: auto; margin-right: auto; }
+.board.doc.wide { max-width: 840px; }
+.doc .eyebrow { display: block; margin: 0 0 var(--sp-2); }
+.doc h1 { font-size: var(--fs-3xl); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 var(--sp-3); }
+.doc .lead { font-size: var(--fs-lg); line-height: 1.55; color: var(--ink-3); margin: 0 0 var(--sp-4); }
+.doc h2 { font-size: var(--fs-xl); line-height: 1.25; letter-spacing: -.01em; margin: var(--sp-5) 0 var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.doc h3 { font-size: var(--fs-md); font-weight: 700; margin: var(--sp-4) 0 var(--sp-1); color: var(--ink); }
+.doc p, .doc li { line-height: 1.65; color: var(--ink-body); }
+.doc ul { padding-left: var(--sp-4); margin: var(--sp-2) 0 var(--sp-3); }
+.doc li { margin-bottom: var(--sp-2); }
+.doc li::marker { color: var(--brand); }
+.doc .doc-checks { display: grid; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
+.doc .doc-checks label { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-sm); line-height: 1.5; }
+.doc .doc-checks input { margin-top: 3px; accent-color: var(--brand); flex: none; }
+.doc .doc-cta { margin: var(--sp-3) 0 var(--sp-4); }
+.doc .rule-card { break-inside: avoid; }
+.doc .rule-card .found { font-size: var(--fs-sm); color: var(--ink-body); }
+.doc .rule-card p { margin: 0 0 6px; }
+.chip.mk-confirmed { background: var(--ok-bg); color: var(--ok); }
+.chip.mk-reported { background: var(--warn-bg); color: var(--warn); }
+.chip.mk-unknown { background: var(--chip); color: var(--ink-3); }
+@media (max-width: 600px) { .doc h2 { margin-top: var(--sp-4); } }

@@ -440,19 +440,20 @@
     setMeta("Just bought or building a Poconos rental? Permits by township and a co-host before you furnish | Pairhost", "The short-term rental permit checklist for every Poconos township, from public sources, plus three free quotes from local co-hosts before your first delivery. Owners never pay.");
     let stage = "converting";
     const cta = (priv) => { const base = priv ? { mode: "private", switching: "yes", private_search: "on" } : {}; WZ.owner = { ...base, platform: "none", stage }; saveWz("owner"); track(priv ? "buyers_private" : "buyers_quotes", { stage }); go(priv ? "/join/owner?mode=private" : "/join/owner"); };
-    const checks = (list) => el("div", { class: "note", style: "display:grid;gap:8px" }, list.map((t) => el("label", { style: "display:flex;gap:10px;align-items:flex-start;font-size:14px" }, el("input", { type: "checkbox", style: "margin-top:4px" }), t)));
-    const h2 = (t) => el("h2", { style: "font-size:24px;margin:28px 0 8px" }, t);
+    const checks = (list) => el("div", { class: "note doc-checks" }, list.map((t) => el("label", {}, el("input", { type: "checkbox" }), t)));
+    const h2 = (t) => el("h2", {}, t);
     const total = BUYERS.counties.reduce((n, c) => n + c.rows.length, 0);
-    const mark = (m) => el("span", { class: "chip", style: m === "Confirmed" ? "background:#ecfdf5;color:#065f46;border-color:#a7f3d0" : m === "Reported" ? "background:#fffbeb;color:#92400e;border-color:#fde68a" : "background:#f3f4f6;color:#374151;border-color:#d1d5db" }, m);
-    const row = (r) => el("div", { class: "post", style: "break-inside:avoid" }, el("div", { class: "top" }, el("h3", {}, r.m), mark(r.mark)),
+    const mark = (m) => el("span", { class: "chip mk-" + m.toLowerCase() }, m);
+    const row = (r) => el("div", { class: "post rule-card" }, el("div", { class: "top" }, el("h3", {}, r.m), mark(r.mark)),
       el("p", { class: "m", style: "margin:0 0 6px" }, `Covers: ${r.covers}`),
       el("p", { style: "margin:0 0 6px" }, el("b", {}, "Rule: "), r.mark === "Unknown" ? "Unknown" : r.permit),
-      el("p", { style: "margin:0 0 6px;font-size:14px;color:#444" }, r.found),
+      el("p", { class: "found" }, r.found),
       r.priv && r.priv !== "none" && r.priv !== "none large" ? el("p", { class: "m", style: "margin:0 0 6px" }, `Private communities: ${r.priv}`) : null,
       el("p", { class: "fine", style: "text-align:left;margin:0" }, `Confirmed on / source: ${r.status}. `, el("a", { href: `mailto:support@pairhost.co?subject=${encodeURIComponent("Pairhost /buyers: " + r.m)}`, style: "text-decoration:underline" }, "Something wrong? Tell us")));
     const stageBtn = (k, l) => { const b = el("button", { type: "button", class: "fbtn" + (stage === k ? " on" : ""), onclick: () => { stage = k; [...b.parentNode.children].forEach((x) => x.classList.toggle("on", x === b)); } }, l); return b; };
-    return el("div", { class: "wrap board", style: "max-width:820px" },
+    return el("div", { class: "wrap board doc wide" },
       pageBanner(HOMES[4]),
+      el("span", { class: "eyebrow" }, "New owner guide"),
       el("h1", {}, "Just bought or building in the Poconos?"),
       el("p", {}, "Congratulations, and a warning: the two things that decide whether a Poconos rental works are settled before the first guest. The permit, which the township controls. And the co-host, who will run the place. Most owners sort both out late and pay for it. This page gets them done early."),
       h2("1. Check the township before you order furniture"),
@@ -463,7 +464,7 @@
       el("p", { class: "fine", style: "text-align:left" }, el("b", {}, "Confirmed"), " = read on the municipality's site or in ordinance text. ", el("b", {}, "Reported"), " = the June 2026 municipal scorecard (poconovacationhomesales.com, updated July 2026) or a local news story. ", el("b", {}, "Unknown"), " = no public rule found; call the office. Dates are when we checked (Oct 31 2026) unless a source date is older."),
       ...BUYERS.counties.map((c, i) => el("details", { class: "more", open: i === 0 }, el("summary", {}, `${c.county} (${c.rows.length})`), el("div", { class: "posts", style: "grid-template-columns:1fr;margin-top:10px" }, c.rows.map(row)))),
       el("p", { class: "fine", style: "text-align:left" }, "Albrightsville, Blakeslee, Long Pond, Bushkill, Pocono Summit and Lakeville are postal names that span two or more townships. The parcel's municipality governs."),
-      el("h3", { style: "margin:20px 0 8px" }, "Taxes you register for"),
+      el("h3", {}, "Taxes you register for"),
       el("div", { class: "mtable-wrap" }, el("table", { class: "mtable" }, el("thead", {}, el("tr", {}, ["Item", "What we found", "Status"].map((h) => el("th", {}, h)))), el("tbody", {}, BUYERS.taxes.map((r) => el("tr", {}, r.map((x) => el("td", {}, x))))))),
       el("p", { class: "fine", style: "text-align:left" }, "How to read this table: Confirmed means we read the rule on the municipality's own site or ordinance on the date shown. Reported means a local news story or the June 2026 municipal scorecard said so. Unknown means we could not find a public rule; call the township office before you buy or build. Rules change; this is a starting point, not legal advice."),
       h2("2. Line up a co-host before you furnish"),
@@ -482,12 +483,13 @@
   function viewSwitching() {
     setMeta("Switching co-hosts in the Poconos, quietly | Pairhost", "How to know it is time, how to leave cleanly, and how to find your next co-host without your current one finding out. Owners never pay.");
     const cta = () => el("a", { class: "btn primary lg", href: "/join/owner", onclick: () => { const base = (WZ.owner || {}).step >= 3 ? {} : (WZ.owner || {}); WZ.owner = { ...base, switching: "yes", private_search: "on" }; saveWz("owner"); track("switching_get_quotes"); } }, "Get quotes");
-    const node = (b) => b[0] === "h1" ? el("h1", {}, b[1]) : b[0] === "h2" ? el("h2", { style: "font-size:24px;margin:28px 0 8px" }, b[1]) : b[0] === "h3" ? el("h3", { style: "margin:18px 0 6px", id: /handover checklist/i.test(b[1]) ? "handover" : null }, b[1]) : b[0] === "p" ? el("p", {}, b[1])
-      : b[0] === "ul" ? el("ul", { style: "padding-left:20px;color:#444" }, b[1].map((t) => el("li", { style: "margin-bottom:8px" }, t)))
-      : b[0] === "checks" ? el("div", { class: "note", style: "display:grid;gap:8px" }, b[1].map((t) => el("label", { style: "display:flex;gap:10px;align-items:flex-start;font-size:14px" }, el("input", { type: "checkbox", style: "margin-top:4px" }), t)))
-      : b[0] === "cta" ? el("div", { style: "margin:8px 0 20px" }, cta()) : null;
+    const node = (b) => b[0] === "h1" ? el("h1", {}, b[1]) : b[0] === "h2" ? el("h2", {}, b[1]) : b[0] === "h3" ? el("h3", { id: /handover checklist/i.test(b[1]) ? "handover" : null }, b[1]) : b[0] === "p" ? el("p", {}, b[1])
+      : b[0] === "ul" ? el("ul", {}, b[1].map((t) => el("li", {}, t)))
+      : b[0] === "checks" ? el("div", { class: "note doc-checks" }, b[1].map((t) => el("label", {}, el("input", { type: "checkbox" }), t)))
+      : b[0] === "cta" ? el("div", { class: "doc-cta" }, cta()) : null;
     if (location.hash === "#handover") setTimeout(() => document.getElementById("handover")?.scrollIntoView(), 0);
-    return el("div", { class: "wrap board", style: "max-width:760px" }, ...SWITCHING.map(node).filter(Boolean));
+    const nodes = SWITCHING.map(node); if (nodes[1]) nodes[1].classList.add("lead"); nodes.splice(0, 0, el("span", { class: "eyebrow" }, "Owner guide"));
+    return el("div", { class: "wrap board doc" }, ...nodes.filter(Boolean));
   }
 
   // ---------- Airbnb-style search (Nov 4) ----------
