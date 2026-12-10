@@ -429,8 +429,9 @@
     setMeta("Help: how Pairhost works for owners and co-hosts · Pairhost", "Twenty short answers: what owners pay (nothing), how private search works, the claim code, verification, pitches, reporting and deleting your account.");
     const groups = [...new Set(FAQ.map((f) => f.g))];
     const open = new URLSearchParams(location.search).get("q");
-    return el("div", { class: "wrap board", style: "max-width:760px" }, el("div", { class: "board-hd" }, el("div", {}, el("h1", {}, "Help"), el("p", {}, "How private search, verification, fees and messaging work. Twenty questions, short answers."))),
-      ...groups.map((g) => [el("h3", { style: "margin:24px 0 10px" }, g), ...FAQ.filter((f) => f.g === g).map((f, i) => el("details", { class: "more faq", open: open && f.q.toLowerCase().includes(open.toLowerCase()) }, el("summary", {}, f.q), el("p", { style: "margin:8px 0 0;color:#444;font-size:15px" }, f.a)))]).flat(),
+    return el("div", { class: "wrap board", style: "max-width:760px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "Quick answers"), el("p", {}, "Owners pay nothing. Twenty short answers on fees, private search, verification and messaging."))),
+      el("div", { class: "help-jump", style: "display:flex;gap:8px;flex-wrap:wrap" }, groups.map((g) => el("a", { class: "sx-chip", href: "#g-" + g.toLowerCase().replace(/\W+/g, "-"), style: "text-decoration:none" }, g))),
+      ...groups.map((g) => [el("h3", { id: "g-" + g.toLowerCase().replace(/\W+/g, "-"), style: "margin:24px 0 10px;scroll-margin-top:80px" }, g), ...FAQ.filter((f) => f.g === g).map((f, i) => el("details", { class: "more faq", open: open && f.q.toLowerCase().includes(open.toLowerCase()) }, el("summary", {}, f.q), el("p", { style: "margin:8px 0 0;color:#444;font-size:15px" }, f.a)))]).flat(),
       el("div", { class: "tile", style: "margin-top:28px;background:var(--bg-soft);border-color:var(--bg-soft)" }, el("h3", {}, "Still stuck?"), el("p", {}, "Write to support@pairhost.co. A person answers, usually the same day."), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, el("a", { class: "btn primary", href: "/join/owner" }, "Get quotes"), el("a", { class: "btn", href: "/join/cohost" }, "Create a co-host profile"), el("a", { class: "btn", href: "/switching" }, "Switching co-hosts?"))));
   }
   // /buyers: permits by township and a co-host before you furnish (docs/growth/buyers-builders.md; the township table is data from that file).
@@ -638,9 +639,11 @@
     input.onkeydown = (e) => { if (e.key === "Enter") { const b = list.querySelector(".sx-opt"); if (b) b.click(); } if (e.key === "Escape") list.classList.add("hidden"); };
     const go = el("span", { class: "sx-go sm", "aria-hidden": "true" }); go.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
     return el("section", { class: "wrap mk", id: "market-search" },
-      el("div", { class: "results-hd" }, el(page ? "h1" : "h2", {}, "Look up your market")),
-      el("p", { class: "mk-lead" }, "Pick a market to see co-host fees for owners and average revenue for co-hosts, plus how many co-hosts serve it and how many owners are looking."),
-      el("div", { class: "mk-box" }, el("label", { class: "mk-field" }, go, input), list), out);
+      page ? el("p", { class: "eyebrow" }, "Your place, looked after by someone local.") : null,
+      el("div", { class: "results-hd" }, el(page ? "h1" : "h2", {}, page ? "What do co-hosts charge in your town?" : "Look up your market")),
+      el("p", { class: "mk-lead" }, page ? "Pick your town or county for real co-host fees, typical revenue, and how many co-hosts and owners are active there." : "Pick a market to see co-host fees for owners and average revenue for co-hosts, plus how many co-hosts serve it and how many owners are looking."),
+      el("div", { class: "mk-box" }, el("label", { class: "mk-field" }, go, input), list), out,
+      page ? el("p", { class: "fine mk-cta", style: "text-align:left;margin-top:20px" }, "Want a number for your own home? ", el("a", { href: "/check", style: "text-decoration:underline;font-weight:600" }, "Check my listing, free"), ".") : null);
   }
 
   // ---------- Views ----------

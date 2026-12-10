@@ -1006,3 +1006,5 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
 .price-owner .btn { flex: 0 0 auto; }
 .price-sub { font-size: 22px; margin: 0 0 4px; }
 @media (max-width: 600px) { .price-owner .btn { width: 100%; justify-content: center; } }
+.mk .eyebrow{text-transform:none;letter-spacing:.4px;font-size:15px;margin:0 0 8px}
+.mk-cta{display:block}.help-jump{margin:4px 0 8px}.help-jump .sx-chip{padding:6px 14px}
