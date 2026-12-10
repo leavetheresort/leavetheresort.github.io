@@ -1241,7 +1241,7 @@
     };
     // Outside the Poconos: the report above is still real, co-hosts are not live there yet. The owner joins the list for that market.
     const notLiveCard = (r) => {
-      const town = (r.market && r.market.town) || "your town", c = el("input", { type: "text", name: "contact", autocomplete: "email", inputmode: "email", placeholder: "Email or mobile number", "aria-label": "Email or mobile number" });
+      const town = (r.market && r.market.place) || "your area", c = el("input", { type: "text", name: "contact", autocomplete: "email", inputmode: "email", placeholder: "Email or mobile number", "aria-label": "Email or mobile number" });
       const box = el("div", { class: "note" });
       const form = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); const kind = contactKind(c.value.trim()); if (!kind) return toast("Enter an email or a mobile number", "err"); if (!sb) return toast("Offline in this preview", "err");
         const meta = { ...mkMeta({}), phone: kind === "phone" ? c.value.trim() : null, kind: "market_waitlist", market: r.market.key, town_text: town, platform: r.platform, link: r.url || null };
@@ -1256,7 +1256,7 @@
       const f = r.facts, g = r.grade, plat = PLAT[r.platform] || "Listing";
       setMeta(g.grade ? `${g.grade} for ${f.title || "your listing"} · Pairhost listing check` : "Listing check · Pairhost", g.overall != null ? `Overall ${g.overall} out of 100 on ${g.scored_parts} of 5 parts: title, photos, reviews, amenities, booking terms. Free listing check by Pairhost.` : "Free listing check by Pairhost.", "/check");
       try { history.replaceState(null, "", `/check?l=${encodeURIComponent(r.listing_id)}`); } catch (e) {}
-      const bits = [plat, f.town, f.bedrooms != null ? (f.bedrooms === 0 ? "studio" : `${f.bedrooms} bedroom${f.bedrooms === 1 ? "" : "s"}`) : null, f.sleeps ? `sleeps ${f.sleeps}` : null].filter(Boolean).join(" · ");
+      const bits = [plat, (r.market && r.market.place) || f.town, f.bedrooms != null ? (f.bedrooms === 0 ? "studio" : `${f.bedrooms} bedroom${f.bedrooms === 1 ? "" : "s"}`) : null, f.sleeps ? `sleeps ${f.sleeps}` : null].filter(Boolean).join(" · ");
       const hero = el("div", { class: "grade-hero" }, el("div", { class: "grade-big g-" + (g.grade || "na"), "aria-label": g.grade ? `Overall grade ${g.grade}` : "Not graded" }, g.grade || "?"),
         el("div", {}, el("p", { class: "eyebrow" }, "Your listing report card"), el("h2", {}, f.title || "Your listing"), el("p", { class: "hint", style: "margin:4px 0 0" }, bits),
           el("p", { class: "hint", style: "margin:2px 0 0" }, g.overall != null ? `${g.overall} out of 100, scored on ${g.scored_parts} of 5 parts.${g.scored_parts < 5 ? " The rest could not be read from the public page, so they are not scored." : ""}` : "We could not read enough of the public page to score it.")));
@@ -1286,7 +1286,7 @@
       const when = r.fetched_at ? new Date(r.fetched_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
       gout.replaceChildren(...[hero, cards, bench, fixes, ai, el("div", { class: "grade-actions" }, share, again), el("p", { class: "fine", style: "text-align:left" }, `Read from the public ${plat} page${when ? " on " + when : ""}. A rule-based check, not a guarantee of bookings. Pairhost is not affiliated with Airbnb or Vrbo.`), el("h2", { class: "grade-cost-h" }, "What a co-host would cost for this home"), costHost].filter(Boolean));
       if (!S.loaded) await loadData();
-      const slug = gradeTown(f), n = f.bedrooms;
+      const slug = r.market && r.market.in_poconos === false ? "" : gradeTown(f), n = f.bedrooms; // never match a Poconos town for a listing the grader placed elsewhere
       const showCost = (sl, nn) => { CALC = { town: sl, beds: nn }; costHost.replaceChildren(costView(sl, nn, r.url)); };
       const outside = r.market && r.market.in_poconos === false && !slug;
       if (outside) { costHost.replaceChildren(notLiveCard(r)); const h = document.querySelector(".grade-cost-h"); if (h) h.textContent = "Co-hosts in your area"; }
