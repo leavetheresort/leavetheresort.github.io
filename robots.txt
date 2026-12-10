@@ -10,6 +10,7 @@ Disallow: /projects
 Disallow: /compare/
 Disallow: /handover/
 Disallow: /request/
+Disallow: /r/
 Disallow: /claim/
 Disallow: /preferences
 Disallow: /signin
