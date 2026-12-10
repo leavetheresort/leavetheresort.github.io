@@ -1468,3 +1468,9 @@ summary { min-height: 44px; }
 .day-btns{display:flex;gap:6px;flex:none}
 .day .chip.warn{background:#fef3c7;color:#92400e}
 @media(max-width:480px){.day-row{flex-direction:column;align-items:stretch}.day-row .btn{width:100%}.day-btns .btn{flex:1}}
+
+/* Z8 phone pass: scrolling rows fade out at the right edge so a cut word reads as "more this way" */
+@media (max-width: 640px) {
+  .nav, .filters .wrap { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+  .nav a, .filters .wrap > * { flex-shrink: 0; white-space: nowrap; }
+}
