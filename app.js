@@ -2106,10 +2106,11 @@
   }
   function adminLeadsSection() {
     const host = el("div", { class: "dash-sec" });
-    const draw = (rows) => {
-      const cnt = (st) => rows.filter((r) => !r.is_test && r.state === st).length;
+    const draw = (all) => {
+      const rows = all.filter((r) => cfg.staging || !r.is_test);
+      const cnt = (st) => rows.filter((r) => r.state === st).length;
       host.replaceChildren(el("div", { class: "results-hd" }, el("h2", {}, "Owner leads"), el("span", { class: "count" }, `New ${cnt("new")} · Offered ${cnt("offered")} · Accepted ${cnt("accepted")} · Credited ${cnt("credited")}`)),
-        rows.some((r) => !r.is_test) ? el("div", { class: "posts" }, rows.filter((r) => !r.is_test).map((r) => el("div", { class: "post" },
+        rows.length ? el("div", { class: "posts" }, rows.map((r) => el("div", { class: "post" },
           el("div", { class: "top" }, el("h3", {}, `${r.town_slug ? HM.townName(r.town_slug) : "?"}${r.bedrooms != null ? `, ${r.bedrooms} BR` : ""}`), el("span", { class: "st " + (r.state === "accepted" ? "launching" : "live") }, r.state)),
           el("div", { class: "m" }, `${ago(r.created_at)} · ${r.job || "job not given"}${r.contact ? ` · ${[r.contact.name, r.contact.email, r.contact.phone].filter(Boolean).join(" · ")}` : ""}`),
           r.summary ? el("p", {}, r.summary) : null,
