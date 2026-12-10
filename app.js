@@ -643,7 +643,7 @@
     return el("section", { class: "wrap mk", id: "market-search" },
       page ? el("span", { class: "eyebrow" }, "Market data") : null,
       el("div", { class: "results-hd" }, el(page ? "h1" : "h2", {}, page ? "What do co-hosts charge in your town?" : "Look up your market")),
-      el("p", { class: "mk-lead" }, page ? "Pick your town or county for real co-host fees, typical revenue, and how many co-hosts and owners are active there." : "Pick a market to see co-host fees for owners and average revenue for co-hosts, plus how many co-hosts serve it and how many owners are looking."),
+      el("p", { class: "mk-lead" }, page ? "Pick your town or county for co-host fees and how many co-hosts and owners are active there." : "Pick a market to see co-host fees for owners, plus how many co-hosts serve it and how many owners are looking."),
       el("div", { class: "mk-box" }, el("label", { class: "mk-field" }, go, input), list), out,
       page ? el("div", { class: "mk-cta" }, el("p", {}, "Want a number for your own home?"), el("a", { class: "btn", href: "/check" }, "Check my listing, free")) : null);
   }
