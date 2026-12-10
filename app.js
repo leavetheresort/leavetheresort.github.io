@@ -387,7 +387,7 @@
   const focusResults = () => { const r = $("#results"); if (r) { r.tabIndex = -1; r.focus({ preventScroll: true }); } };
   // Per-town page: market data, co-hosts serving the town, properties there. Real URL for search engines.
   function viewTown(slug) {
-    const t = HM.townBySlug(slug); if (!t) return el("div", { class: "wrap board" }, el("p", {}, "Town not found."));
+    const t = HM.townBySlug(slug); if (!t) return notFound("town");
     const mkt = HM.MARKET_STATS.find((m) => m.market === t.market);
     const cohosts = S.cohosts.filter((c) => c.status === "live" && ((c.towns || []).includes(slug) || c.remote_ok)).sort((a, b) => (isSeeded(a) - isSeeded(b)) || (isPro(b) - isPro(a)) || ((b.towns || []).includes(slug) - (a.towns || []).includes(slug)) || (b.rating || 0) - (a.rating || 0));
     const props = S.listings.filter((p) => p.town_slug === slug && !p.is_demo).sort(featuredFirst);
@@ -886,7 +886,7 @@
   const VIEWED = new Set();
   function viewProfile(slug) {
     const c = S.cohosts.find((x) => x.slug === slug);
-    if (!c) return el("div", { class: "wrap profile" }, el("p", {}, S.loaded ? "Co-host not found." : "Loading…"));
+    if (!c) return notFound("co-host", S.loaded);
     const fact = (ic, b, s) => b === "Not provided" ? null : el("div", { class: "fact" }, el("div", { class: "ic" }, ic), el("div", {}, el("b", {}, b), el("span", {}, s)));
     const reviews = (c.reviews || []).filter((r) => !r.status || r.status === "approved");
     const mine = S.user && c.user_id === S.user.id;
@@ -986,7 +986,7 @@
   }
   function viewProperty(id) {
     const p = S.listings.find((x) => x.id === id);
-    if (!p) return el("div", { class: "wrap profile" }, el("p", {}, S.loaded ? "Listing not found." : "Loading…"));
+    if (!p) return notFound("listing", S.loaded);
     const on = p.status === "on"; const project = p.stage && p.stage !== "live"; const mine = S.user && p.claimed_by === S.user.id; const priv = isPrivateView(p);
     const fact = (ic, b, s) => el("div", { class: "fact" }, el("div", { class: "ic" }, ic), el("div", {}, el("b", {}, b), el("span", {}, s)));
     const town = HM.townBySlug(p.town_slug); const mkt = town && HM.MARKET_STATS.find((m) => m.market === town.market);
@@ -1358,6 +1358,14 @@
   }
 
   // ---------- Auth ----------
+  function notFound(what, loaded) {
+    if (loaded === false) return el("div", { class: "wrap board", style: "max-width:560px;padding-top:56px;padding-bottom:56px" }, el("p", { class: "fine" }, "Loading…"));
+    return el("div", { class: "wrap board", style: "max-width:560px;padding-top:56px;padding-bottom:56px" },
+      el("span", { class: "eyebrow" }, "Not found"),
+      el("h1", { style: "margin:0 0 10px" }, `We could not find that ${what}.`),
+      el("p", { class: "lead", style: "margin:0 0 22px" }, "The link may be old or mistyped. These will get you back on track."),
+      el("div", { style: "display:flex;gap:10px;flex-wrap:wrap" }, el("a", { class: "btn primary", href: "/check" }, "Check my listing, free"), el("a", { class: "btn", href: "/cohosts" }, "Browse co-hosts")));
+  }
   function signinView(next) {
     const email = el("input", { type: "email", name: "email", required: true, placeholder: "you@example.com" });
     const pw = el("input", { type: "password", name: "password", minlength: 8, placeholder: "At least 8 characters" });
@@ -2341,7 +2349,7 @@
     const main = el("div", { class: "wrap board", style: "max-width:760px" });
     if (!S.user) { main.append(el("div", { class: "modal", style: "margin:40px auto;box-shadow:none;border:1px solid var(--line)" }, signinView(`/handover/${threadId}`))); return main; }
     const [{ data: t }, { data: lab }, { data: items }] = await Promise.all([sb.from("threads").select("*").eq("id", threadId).maybeSingle(), sb.rpc("thread_counterpart", { p_thread_id: threadId }), sb.from("handover_items").select("*").eq("thread_id", threadId)]);
-    if (!t) { main.append(el("p", {}, "Conversation not found.")); return main; }
+    if (!t) { main.append(notFound("conversation")); return main; }
     const l = (lab && lab[0]) || {}; const have = Object.fromEntries((items || []).map((r) => [r.key, r]));
     setMeta("Handover checklist · Pairhost", "Co-host handover checklist.");
     main.append(el("div", { class: "board-hd" }, el("div", {}, el("h1", {}, "Handover checklist"), el("p", {}, `${l.listing_title || "Your property"} · ${l.business_name || l.name || "co-host"}${t.matched_at ? ` · matched ${new Date(t.matched_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}`)), el("div", { style: "display:flex;gap:8px" }, el("a", { class: "btn", href: `/inbox/${t.id}` }, "Back to the conversation"), el("button", { class: "btn primary", onclick: () => window.print() }, "Print"))),
