@@ -1368,3 +1368,8 @@ table.sweep th{font-weight:600;font-size:.9em}
 
 /* Q pass 19: a section with no headline or bio rendered as an empty 56px band with a rule above the facts */
 .profile .sec:empty { display: none; }
+
+/* Q pass 20: dashboard strength tile: air above it, hint text on its own line */
+.tile.strength { margin-top: 16px; }
+.tile.strength li { flex-wrap: wrap; }
+.tile.strength li > :nth-child(3) { flex-basis: 100%; padding-left: 26px; margin-top: -4px; }
