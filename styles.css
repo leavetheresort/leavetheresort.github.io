@@ -1331,3 +1331,14 @@ table.sweep th{font-weight:600;font-size:.9em}
 
 .doc .doc-note { margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-3); border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 14px; background: #FBF6F8; }
 .doc .doc-note p { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--ink-body); }
+
+/* Q: listing-pattern pages (item T) */
+.doc .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin: 0 0 var(--sp-4); }
+.doc .stat-row div { padding: var(--sp-3) var(--sp-2); border: 1px solid var(--line); border-radius: 14px; background: #FBF6F8; }
+.doc .stat-row b { display: block; font-size: var(--fs-2xl, 28px); line-height: 1.1; letter-spacing: -.02em; color: var(--brand); }
+.doc .stat-row span { display: block; margin-top: 4px; font-size: var(--fs-xs, 12px); line-height: 1.35; color: var(--ink-3); }
+.doc table.sweep { max-width: none; margin: var(--sp-2) 0 var(--sp-3); }
+.doc table.sweep th { font-size: var(--fs-xs, 12px); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.doc table.sweep th:not(:first-child), .doc table.sweep td:not(:first-child) { text-align: right; padding-right: 0; }
+@media (max-width: 480px) { .doc .stat-row { gap: 8px; } .doc .stat-row div { padding: var(--sp-2); } .doc .stat-row b { font-size: 22px; } }
+.doc table.sweep { display: table; width: 100%; border: 0; border-radius: 0; overflow: visible; }
