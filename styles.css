@@ -1287,3 +1287,7 @@ table.sweep th{font-weight:600;font-size:.9em}
 .price-doc .price-owner{margin:var(--sp-2) 0 var(--sp-4)}
 .price-doc .fine{margin-top:var(--sp-2)}
 @media (max-width:600px){.price-doc .split{padding-bottom:var(--sp-2);gap:var(--sp-2)}.price-doc .price-tile{padding:var(--sp-3)}}
+
+/* Q: monogram cards name the business as a small caption on the photo, not a box over its middle */
+.card .ph.mono .ini.name { top: auto; left: 10px; bottom: 10px; right: auto; transform: none; max-width: calc(100% - 20px); padding: 6px 12px; border-radius: 999px; font-size: 13px; line-height: 1.25; -webkit-line-clamp: 1; }
+@media (max-width: 640px) { .card .ph.mono .ini.name { font-size: 13px; } }
