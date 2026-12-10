@@ -704,8 +704,11 @@ footer a:hover { color: var(--ink); text-decoration: underline !important; text-
 @media (max-width: 760px) {
   .pane-hd { padding: 12px 16px; }
   .pane-hd .btn { min-height: 34px; padding: 6px 12px; font-size: 12px; }
-  .msgs { padding: 16px; }
+  .msgs { padding: 16px 12px; }
+  .msg { max-width: 88%; font-size: 15px; }
+  .pane-sub { flex-basis: 100%; }
 }
+.pane-sub { color: #5f4a53; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .card:hover .ph, .door:hover, .card:hover .ph.logo img { transform: none; }
