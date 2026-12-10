@@ -2603,7 +2603,7 @@
     const my = ++renderSeq;
     const [route, arg] = curPath().replace(/^\//, "").split("/");
     const app = $("#app");
-    if (route === "guides" && app.querySelector("h1")) return; // pre-rendered guide: keep the static page
+    if ((route === "guides" || route === "ask") && app.querySelector("h1")) return; // pre-rendered guide: keep the static page
     if (route !== "inbox") unsubInbox();
     if (route === "signin" && S.user) { closeModal(); history.replaceState(history.state, "", "/me"); return render(); } // already signed in: do not reopen the sign-in dialog
     // Async views (inbox, leads, admin) may resolve after a newer render started; only the latest one paints.
@@ -2666,7 +2666,7 @@
     document.querySelectorAll(".mk-list").forEach((p) => p.classList.add("hidden"));
     const a = e.target.closest && e.target.closest("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
     const href = a.getAttribute("href"); if (!href || href === "#" || /^(https?:|mailto:|tel:)/.test(href)) return;
-    if (/^\/guides(\/|$)/.test(href)) return; // static guide pages: normal page load
+    if (/^\/(guides(\/|$)|ask(\?|$))/.test(href)) return; // static guide pages: normal page load
     const p = href.replace(/^#/, ""); if (!p.startsWith("/")) return;
     e.preventDefault(); go(p);
   });

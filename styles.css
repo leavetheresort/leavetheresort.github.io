@@ -1082,3 +1082,10 @@ img { max-width: 100%; height: auto; }
 @media (max-width: 760px) { .calc-bar label, .calc-bar select { width: 100%; } .calc-bar input.fbtn { width: 100% !important; } .calc-banner .page-banner { aspect-ratio: 16 / 7; } }
 .market-page .mk h1 { line-height: 1.15; }
 .market-page .mk .eyebrow { margin-bottom: var(--sp-2); }
+
+.ask-form{display:flex;gap:10px;margin:22px 0 12px}.ask-form input{flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line,#e6e6e6);border-radius:var(--radius);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.ask-form input:focus{outline:2px solid var(--brand,#1f4e8c);outline-offset:1px}.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.ask-chip{padding:8px 14px;border:1px solid var(--line,#e6e6e6);border-radius:999px;font-size:14px;color:var(--ink-2);text-decoration:none}.ask-chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.ask-ans{padding:18px 20px;border:1px solid var(--line,#e6e6e6);border-radius:var(--radius);margin-bottom:12px}.ask-ans b{display:block;font-size:17px;margin-bottom:6px}.ask-ans p{margin:0 0 10px;color:var(--ink-2);font-size:15px;line-height:1.55}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:480px){.ask-form{flex-direction:column}}
