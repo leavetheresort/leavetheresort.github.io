@@ -834,7 +834,8 @@
     const removeLink = el("a", { href: "#", class: "fine", style: "text-decoration:underline", onclick: (e) => { e.preventDefault(); seedRemovalDialog(c); } }, "Remove this listing");
     return el("div", { class: "wrap profile" },
       el("a", { class: "back", href: "/" }, "← Back to co-hosts"),
-      el("div", { class: "seed-head" }, c.photo_url ? el("div", { class: "seed-logo" }, el("img", { src: c.photo_url, alt: `${c.business_name} logo`, loading: "lazy", decoding: "async", onerror: (e) => e.target.parentElement.remove() })) : null, el("h1", {}, c.business_name, " ", seededTag())),
+      el("p", { class: "eyebrow" }, "Co-host listing"),
+      el("div", { class: "seed-head" }, c.photo_url ? el("div", { class: "seed-logo" }, el("img", { src: c.photo_url, alt: `${c.business_name} logo`, loading: "lazy", decoding: "async", onerror: (e) => e.target.parentElement.remove() })) : null, el("h1", {}, c.business_name), seededTag()),
       el("div", { class: "sub" }, el("span", {}, (c.towns || []).length ? (c.towns || []).map(HM.townName).join(" · ") : "Towns not provided"), el("span", {}, T.businessType[c.business_type] || c.business_type)),
       el("div", { class: "note", style: "margin:0 0 18px" }, el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, el("button", { class: "btn primary lg", onclick: () => requestIntroDialog(c) }, "Request an intro, free"), el("button", { class: "btn", onclick: () => claimSeedDialog(c) }, "This is my business")), el("p", { class: "fine", style: "text-align:left;margin:10px 0 0" }, el("b", {}, "Created by Pairhost"), ` from ${c.source_kind || "a public page"}${c.verified_on ? ` on ${new Date(c.verified_on + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}. Not yet claimed or reviewed by the business. Nothing here is a rating, a recommendation or a fee.`)),
       el("div", { class: "pgrid" },
