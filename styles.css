@@ -173,7 +173,7 @@ button { font: inherit; cursor: pointer; }
 .tile { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
 .tile h3 { margin: 0 0 8px; font-size: 20px; }
 .tile p { color: var(--ink-2); margin: 0 0 16px; font-size: 15px; }
-.how { padding: 32px 0 72px; }
+.how { padding-block: 32px 72px; }
 .how h2 { font-size: 26px; text-align: center; margin: 0 0 28px; letter-spacing: -.4px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .step { text-align: center; }
@@ -591,7 +591,7 @@ select.fbtn, .fpop select, .form select { -webkit-appearance: none; appearance: 
 .faq summary { font-weight: 600; cursor: pointer; }
 .faq p { color: var(--ink-body); line-height: 1.65; }
 .split { gap: 24px; padding: 48px 0 64px; }
-.how { padding: 56px 0 96px; }
+.how { padding-block: 56px 96px; }
 .how h2 { margin-bottom: 40px; }
 .step .n { width: 36px; height: 36px; background: var(--blush); font-family: var(--head); font-size: 15px; }
 .step h4 { font-size: 16px; font-weight: 600; }
@@ -698,7 +698,7 @@ footer a:hover { color: var(--ink); text-decoration: underline !important; text-
   .results-hd { padding-top: 32px; }
   .phero:has(> :only-child), .phero:has(> .name-hero:first-child) { height: 200px; }
   .lead, .board-hd p, .wizard .sub { font-size: 16px; }
-  .how { padding: 40px 0 72px; }
+  .how { padding-block: 40px 72px; }
   .facts { grid-template-columns: 1fr 1fr; gap: 18px 20px; }
 }
 @media (max-width: 760px) {
@@ -796,7 +796,7 @@ body.sx-lock { overflow: hidden; }
 .local img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-lg); display: block; }
 
 /* How it works now sits right under the hero */
-.hero + .how { padding: 8px 0 56px; }
+.hero + .how { padding-block: 8px 56px; }
 
 /* Market search */
 .mk { padding-bottom: 72px; }
@@ -828,7 +828,7 @@ body.sx-lock { overflow: hidden; }
   .local-in { grid-template-columns: 1fr; gap: 24px; padding: 24px; }
   .local img { order: -1; }
   .local h2 { font-size: 22px; }
-  .hero + .how { padding: 0 0 40px; }
+  .hero + .how { padding-block: 0 40px; }
   .mk-stats { grid-template-columns: 1fr; gap: 10px; }
   .mk-stat { display: flex; align-items: baseline; gap: 14px; padding: 14px 16px; }
   .mk-stat b { font-size: 26px; margin: 0; min-width: 40px; }
@@ -1123,7 +1123,7 @@ img { max-width: 100%; height: auto; }
 .board.doc.price-doc{max-width:1080px}
 
 /* Q: home polish (Dec 10) - editorial ruled steps, calmer logo cards */
-.how { padding: var(--sp-5, 40px) 0 var(--sp-6, 64px); }
+.how { padding-block: var(--sp-5, 40px) var(--sp-6, 64px); }
 .how h2 { text-align: left; font-size: var(--fs-2xl, 28px); margin: 0 0 var(--sp-4, 24px); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .steps { gap: var(--sp-5, 40px); }
 .step { text-align: left; }
@@ -1135,7 +1135,7 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) { .card .ph { transition: box-shadow 160ms ease; } }
 .step p { margin: 0; max-width: 34ch; }
 .step .n { width: auto; height: auto; background: none; font-family: var(--head); font-size: var(--fs-xs, 12px); }
-.hero + .how { padding: var(--sp-3, 16px) 0 var(--sp-5, 40px); }
+.hero + .how { padding-block: var(--sp-3, 16px) var(--sp-5, 40px); }
 .how h2 { margin-bottom: var(--sp-4, 24px); }
 
 /* Q: /check editorial steps and one primary action (Dec 10 2026) */
