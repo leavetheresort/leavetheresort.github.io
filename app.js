@@ -1174,6 +1174,19 @@
       } }, el("p", { class: "hint", style: "margin:0" }, "Airbnb shows these only once dates are picked. Type them from your own calendar to score this part. Nothing is sent or saved."),
         el("div", { class: "two" }, field("Minimum nights", mn), field("Cleaning fee ($)", cf)), field("Typical nightly rate ($)", nr), el("button", { class: "btn", type: "submit" }, "Score my booking terms"));
     };
+    // Outside the Poconos: the report above is still real, co-hosts are not live there yet. The owner joins the list for that market.
+    const notLiveCard = (r) => {
+      const town = (r.market && r.market.town) || "your town", c = el("input", { type: "text", name: "contact", autocomplete: "email", inputmode: "email", placeholder: "Email or mobile number", "aria-label": "Email or mobile number" });
+      const box = el("div", { class: "note" });
+      const form = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); const kind = contactKind(c.value.trim()); if (!kind) return toast("Enter an email or a mobile number", "err"); if (!sb) return toast("Offline in this preview", "err");
+        const meta = { ...mkMeta({}), phone: kind === "phone" ? c.value.trim() : null, kind: "market_waitlist", market: r.market.key, town_text: town, platform: r.platform, link: r.url || null };
+        const { error } = await sb.from("waitlist").insert({ email: kind === "email" ? c.value.trim() : "", side: `Owner market waitlist, ${town}`, town_slug: null, source: "market_waitlist", meta });
+        if (error) return toast(error.message, "err"); funnel("market_waitlist", { market: r.market.key }); box.replaceChildren(el("p", { style: "margin:0" }, `You are on the list for ${town}. We open the towns people ask for most.`)); } },
+        el("div", { class: "two" }, field("Email or mobile", c), el("button", { class: "btn primary lg", type: "submit" }, "Join the list")));
+      box.append(el("h3", { style: "margin:0 0 6px" }, `Co-hosts are not live in ${town} yet`), el("p", { style: "margin:0 0 10px" }, "Your report above is complete. Join the list and we tell you when local co-hosts open there."), form,
+        el("p", { class: "fine", style: "text-align:left;margin:8px 0 0" }, "Co-host in this area? ", el("a", { href: "/owner-leads" }, "Get owner leads for your town"), "."));
+      return box;
+    };
     const showGrade = async (r) => {
       const f = r.facts, g = r.grade, plat = PLAT[r.platform] || "Listing";
       setMeta(g.grade ? `${g.grade} for ${f.title || "your listing"} · Pairhost listing check` : "Listing check · Pairhost", g.overall != null ? `Overall ${g.overall} out of 100 on ${g.scored_parts} of 5 parts: title, photos, reviews, amenities, booking terms. Free listing check by Pairhost.` : "Free listing check by Pairhost.", "/check");
@@ -1207,7 +1220,9 @@
       if (!S.loaded) await loadData();
       const slug = gradeTown(f), n = f.bedrooms;
       const showCost = (sl, nn) => { CALC = { town: sl, beds: nn }; costHost.replaceChildren(costView(sl, nn, r.url)); };
-      if (slug && n != null) showCost(slug, n);
+      const outside = r.market && r.market.in_poconos === false && !slug;
+      if (outside) { costHost.replaceChildren(notLiveCard(r)); const h = document.querySelector(".grade-cost-h"); if (h) h.textContent = "Co-hosts in your area"; }
+      else if (slug && n != null) showCost(slug, n);
       else {
         const ts2 = townSelect("town", slug, { any: "Choose a town", required: true }), b2 = el("input", { type: "number", min: 0, max: 20, inputmode: "numeric", value: n != null ? n : "", placeholder: "3", "aria-label": "Bedrooms" });
         costHost.replaceChildren(el("form", { class: "form", novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!ts2.value) return toast("Choose a town", "err"); if (b2.value === "") return toast("Enter the bedrooms", "err"); showCost(ts2.value, Math.max(0, +b2.value || 0)); } },
@@ -2137,6 +2152,13 @@
     };
     load(); return host;
   }
+  function adminMarketsSection() {
+    const host = el("div", { class: "dash-sec" });
+    sb.rpc("admin_markets").then(({ data }) => { const rows = data || [];
+      host.replaceChildren(el("div", { class: "results-hd" }, el("h2", {}, "Markets by demand"), el("span", { class: "count" }, "Listing checks and waitlist names")),
+        rows.length ? el("div", { class: "posts" }, rows.map((m) => el("div", { class: "post" }, el("div", { class: "top" }, el("h3", {}, m.market === "poconos" ? "Poconos (live)" : (m.town || m.market)), el("span", { class: "st live" }, `${m.grades} checks · ${m.waitlist} waitlist`))))) : el("p", { class: "hint" }, "No checks yet.")); });
+    return host;
+  }
   function adminLeadsSection() {
     const host = el("div", { class: "dash-sec" });
     const draw = (all) => {
@@ -2508,6 +2530,7 @@
     if (stats) main.append(el("div", { class: "stats-grid" }, Object.entries(stats).map(([k, v]) => el("div", { class: "stat" }, el("b", {}, v), el("span", {}, k.replace(/_/g, " "))))));
     main.append(needsPitchesSection());
     main.append(adminLeadsSection());
+    main.append(adminMarketsSection());
     main.append(resetRequestsSection());
     main.append(contactsSection());
     const act = async (fn, msg) => { const { error } = await fn(); if (error) return toast(error.message, "err"); toast(msg); await loadData(); rerender(); };
