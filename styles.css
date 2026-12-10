@@ -1365,3 +1365,6 @@ table.sweep th{font-weight:600;font-size:.9em}
 
 /* Q pass 17: empty status line under modal forms no longer leaves a gap */
 .modal .fine:empty { min-height: 0 !important; margin: 0; }
+
+/* Q pass 19: a section with no headline or bio rendered as an empty 56px band with a rule above the facts */
+.profile .sec:empty { display: none; }
