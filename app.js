@@ -790,7 +790,7 @@
             c.website ? el("a", { href: c.website, target: "_blank", rel: "noopener nofollow", style: "text-decoration:underline" }, c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) : null,
             !phone && c.public_contact && c.public_contact !== c.website ? el("span", { class: "fine" }, c.public_contact) : null))));
       })) : el("div", { class: "tile" }, el("p", {}, "Nothing waiting. Every On listing has 3 pitches.")));
-    if (sb) sb.rpc("admin_needs_pitches").then(({ data, error }) => { if (error) return host.replaceChildren(el("div", { class: "note" }, "Could not load the pitches queue: " + error.message)); draw((data && data.listings) || [], (data && data.phones) || {}); });
+    if (sb) Promise.all([sb.rpc("admin_needs_pitches"), sb.rpc("admin_cohost_contacts")]).then(([{ data, error }, { data: priv }]) => { if (error) return host.replaceChildren(el("div", { class: "note" }, "Could not load the pitches queue: " + error.message)); (priv || []).forEach((r) => { const c = S.cohosts.find((x) => x.id === r.cohost_profile_id); if (c) { c.website = r.website; c.public_contact = r.public_contact; } }); draw((data && data.listings) || [], (data && data.phones) || {}); });
     return host;
   }
   // /claim/<slug>?t=<token>: one-tap claim from a link Cathleen texted to the business (migration 0027, function claim-business).
@@ -866,7 +866,7 @@
       try { Object.assign(d, readForm(f)); if (!sb) throw new Error("Accounts are offline in this preview."); await ensureAccount(d, "cohost"); const { error } = await sb.rpc("claim_cohost_profile", { p_profile_id: c.id, p_evidence: ev.value }); if (error) throw error; delete d.password; WZ.claim = {}; track("seed_claim_filed"); closeModal(); await loadMe(); go("/me"); toast("Claim filed. Cathleen reviews it, usually within one business day."); }
       catch (err) { toast(err.message || String(err), "err"); b.disabled = false; } } },
       accountStep(d), field("Proof it is yours", ev),
-      el("div", { class: "note", style: "font-size:13px" }, c.website ? `Sign up with an address at ${c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "")} and the check is automatic. Otherwise Cathleen confirms through your public page before approving.` : "Cathleen confirms through your public page before approving."),
+      (() => { const n = el("div", { class: "note", style: "font-size:13px" }, "Cathleen confirms through your public page before approving."); if (sb) sb.rpc("cohost_claim_domain", { p_profile_id: c.id }).then(({ data }) => { if (data) n.textContent = `Sign up with an address at ${data} and the check is automatic. Otherwise Cathleen confirms through your public page before approving.`; }); return n; })(),
       el("button", { class: "btn primary lg", type: "submit" }, S.user ? "File my claim" : "Create account and claim"),
       el("div", { class: "fine" }, "Once approved, the profile is yours: everything here is replaced by what you enter, and you complete the normal five-step profile. Founding co-hosts get Pro free for six months."));
     openModal(el("div", {}, el("h2", {}, `Claim ${c.business_name}`), el("p", { class: "lead" }, "Pairhost created this listing from your public page. Claim it to control it, add your fees and towns, and start getting leads."), f));
@@ -2016,6 +2016,78 @@
       { label: "Add insurance", why: "Owners ask about it first.", done: !!c.insured, ...edit(4) },
       { label: "Add two owner references", why: "Cathleen can call them; owners never see them.", done: (refCount || 0) >= 2, ...edit(4) }];
   };
+  // ---------- Owner leads (lead engine, docs/engineering/lead-engine.md) ----------
+  // The co-host sees only the fixed lead-card fields (view lead_cards). Contact details arrive after Accept.
+  const LEAD_PH = "[contact details are shared after the lead is accepted]";
+  async function screenedText(text) { // the screen-text function adds the Claude check when a key exists; the database re-applies the rules either way
+    try { const { data, error } = await Promise.race([sb.functions.invoke("screen-text", { body: { text } }), new Promise((r) => setTimeout(() => r({ error: 1 }), 6000))]); if (!error && data && typeof data.text === "string") return data.text; } catch (_) {}
+    return text;
+  }
+  const leftText = (iso) => { const h = (new Date(iso) - Date.now()) / 36e5; return h <= 0 ? "closed" : h < 1 ? "under 1 hour left" : `${Math.floor(h)} h left`; };
+  function leadCard(o, reload) {
+    const town = o.town_slug ? HM.townName(o.town_slug) : "the Poconos";
+    const facts = [o.bedrooms != null ? `${o.bedrooms} bed` : null, o.bathrooms != null ? `${o.bathrooms} bath` : null, o.sleeps != null ? `sleeps ${o.sleeps}` : null, o.home_type, o.listed === "listed" ? "already listed" : o.listed === "new" ? "not listed yet" : null, o.rating_band ? `rating ${o.rating_band.toLowerCase()}` : null, o.job, o.start_when ? `start: ${o.start_when.toLowerCase()}` : null].filter(Boolean);
+    const open = o.offer_status === "offered" && new Date(o.expires_at) > new Date();
+    const card = el("div", { class: "post lead-card", "data-offer": o.offer_id },
+      el("div", { class: "top" }, el("h3", {}, `${town}${o.bedrooms != null ? `, ${o.bedrooms} bedroom` : ""}`), el("span", { class: "m" }, o.offer_status === "accepted" ? "Accepted" : open ? leftText(o.expires_at) : o.offer_status === "passed" ? "Passed" : "Closed")),
+      o.summary ? el("p", {}, o.summary) : null,
+      el("div", { class: "pills" }, facts.map((f) => el("span", { class: "pill" }, f)), (o.features || []).map((f) => el("span", { class: "pill" }, f))),
+      o.est_low ? el("p", { class: "fine", style: "text-align:left;margin:8px 0 0" }, `Pairhost estimate: ${money(o.est_low)} to ${money(o.est_high)} a year. ${o.est_note || ""}`) : null,
+      o.match_reason ? el("p", { class: "fine", style: "text-align:left;margin:6px 0 0" }, o.match_reason) : null,
+      el("p", { class: "fine", style: "text-align:left;margin:6px 0 0" }, `Offered to ${pl(o.offered_count || 1, "co-host", "co-hosts")}. Name and contact are shared after you accept. The first 20 leads are free, so there is no charge.`));
+    if (o.question) card.append(el("div", { class: "note", style: "font-size:13px;margin-top:8px" }, el("b", {}, "Your question: "), o.question, el("br"), o.answer ? el("span", {}, el("b", {}, "Owner's answer: "), o.answer) : el("span", { class: "fine" }, "Waiting for the owner's answer. Pairhost passes it on.")));
+    if (open) {
+      const ask = !o.question ? el("button", { class: "btn", type: "button", onclick: () => {
+        const ta = el("textarea", { rows: 3, maxlength: 400, required: true, placeholder: "e.g. Is the home free in March, and is there a hot tub cover?" });
+        const f = el("form", { class: "form", onsubmit: async (e) => { e.preventDefault(); const b = f.querySelector("button[type=submit]"); b.disabled = true; try { const txt = await screenedText(ta.value.trim()); const { data, error } = await sb.rpc("lead_ask", { p_offer_id: o.offer_id, p_text: txt }); if (error) throw error; closeModal(); if (data && data.includes(LEAD_PH)) toast("Sent. Phone numbers, emails and links are removed until the lead is accepted."); else toast("Question sent. Pairhost passes it to the owner."); reload(); } catch (err) { toast(err.message, "err"); b.disabled = false; } } },
+          field("Your question (one per lead)", ta, "Phone numbers, emails and links are removed until you accept."), el("button", { class: "btn primary lg", type: "submit" }, "Send question"));
+        openModal(el("div", {}, el("h2", {}, "Ask the owner one question"), f)); } }, "Ask one question") : null;
+      card.append(el("div", { class: "ft" }, el("span", {}, ""), el("div", { style: "display:flex;gap:6px;flex-wrap:wrap" }, ask,
+        el("button", { class: "btn", type: "button", onclick: async (e) => { if (!confirm("Pass on this lead? It moves to the next co-host.")) return; e.target.disabled = true; const { error } = await sb.rpc("pass_lead", { p_offer_id: o.offer_id }); if (error) { e.target.disabled = false; return toast(error.message, "err"); } track("lead_passed"); reload(); } }, "Pass"),
+        el("button", { class: "btn primary", type: "button", onclick: async (e) => { e.target.disabled = true; const { error } = await sb.rpc("accept_lead", { p_offer_id: o.offer_id }); if (error) { e.target.disabled = false; return toast(error.message, "err"); } track("lead_accepted"); toast("Lead accepted. The owner's contact is below."); reload(); } }, "Accept"))));
+    }
+    if (o.offer_status === "accepted") {
+      const box = el("div", { class: "note", style: "margin-top:8px;font-size:14px" }, "Loading contact…"); card.append(box);
+      sb.rpc("lead_contact", { p_offer_id: o.offer_id }).then(({ data, error }) => { if (error || !data) return (box.textContent = error ? error.message : "Contact not available."); box.replaceChildren(el("b", {}, "Owner: "), data.name || "Name not given", el("br"), data.email ? el("a", { href: `mailto:${data.email}`, style: "text-decoration:underline" }, data.email) : null, data.email && data.phone ? " · " : null, data.phone ? el("a", { href: `tel:${data.phone}`, style: "text-decoration:underline" }, data.phone) : null, data.thread_id ? [el("br"), el("a", { href: `/inbox/${data.thread_id}`, style: "text-decoration:underline;font-weight:600" }, "Open the conversation")] : el("div", { class: "fine", style: "text-align:left" }, "Reach out within a day. Cathleen introduces you if the owner has no account yet.")); });
+      if (o.credit_status) card.append(el("p", { class: "fine", style: "text-align:left;margin:6px 0 0" }, o.credit_status === "requested" ? "Credit requested. Cathleen reviews it." : o.credit_status === "credited" ? "Credited." : "Credit request declined."));
+      else card.append(el("div", { class: "ft" }, el("span", {}, ""), el("button", { class: "btn", type: "button", onclick: () => {
+        const why = el("select", { required: true }, el("option", { value: "" }, "Choose a reason"), el("option", { value: "wrong_contact" }, "The contact is wrong"), el("option", { value: "no_answer" }, "No answer after two messages in 7 days"), el("option", { value: "outside_town" }, "The home is outside the town stated"), el("option", { value: "other" }, "Something else"));
+        const note = el("textarea", { rows: 3, maxlength: 400, placeholder: "What happened (optional)" });
+        const f = el("form", { class: "form", onsubmit: async (e) => { e.preventDefault(); const b = f.querySelector("button[type=submit]"); b.disabled = true; try { const { error } = await sb.rpc("lead_bad", { p_offer_id: o.offer_id, p_reason: why.value, p_note: note.value }); if (error) throw error; track("lead_credit_requested", { reason: why.value }); closeModal(); toast("Credit requested. Cathleen reviews it."); reload(); } catch (err) { toast(err.message, "err"); b.disabled = false; } } },
+          field("Reason", why), field("Details", note), el("button", { class: "btn primary lg", type: "submit" }, "Ask for a credit"), el("p", { class: "fine" }, "Credits above 30 percent of your leads go to review."));
+        openModal(el("div", {}, el("h2", {}, "This lead was bad"), f)); } }, "This lead was bad")));
+    }
+    return card;
+  }
+  function ownerLeadsSection() {
+    const host = el("div", { class: "dash-sec" }); const body = el("div", {}, el("div", { class: "tile" }, el("p", {}, "Loading…")));
+    host.append(el("div", { class: "results-hd" }, el("h2", {}, "Leads"), el("span", { class: "count" }, "Owners who asked for a co-host")), body);
+    const load = async () => {
+      const { data, error } = await sb.from("lead_cards").select("*").order("offered_at", { ascending: false }).limit(50);
+      if (error) return body.replaceChildren(el("div", { class: "tile" }, el("p", {}, "Leads could not load. Try again in a minute.")));
+      if (!data.length) return body.replaceChildren(el("div", { class: "tile" }, el("p", {}, "No leads offered yet. When an owner in your towns asks Pairhost for a co-host and you are a good fit, the lead appears here with 24 hours to accept. The first 20 leads are free.")));
+      body.replaceChildren(el("div", { class: "posts" }, data.map((o) => leadCard(o, load))));
+    };
+    load(); return host;
+  }
+  function adminLeadsSection() {
+    const host = el("div", { class: "dash-sec" });
+    const draw = (rows) => {
+      const cnt = (st) => rows.filter((r) => !r.is_test && r.state === st).length;
+      host.replaceChildren(el("div", { class: "results-hd" }, el("h2", {}, "Owner leads"), el("span", { class: "count" }, `New ${cnt("new")} · Offered ${cnt("offered")} · Accepted ${cnt("accepted")} · Credited ${cnt("credited")}`)),
+        rows.some((r) => !r.is_test) ? el("div", { class: "posts" }, rows.filter((r) => !r.is_test).map((r) => el("div", { class: "post" },
+          el("div", { class: "top" }, el("h3", {}, `${r.town_slug ? HM.townName(r.town_slug) : "?"}${r.bedrooms != null ? `, ${r.bedrooms} BR` : ""}`), el("span", { class: "st " + (r.state === "accepted" ? "launching" : "live") }, r.state)),
+          el("div", { class: "m" }, `${ago(r.created_at)} · ${r.job || "job not given"}${r.contact ? ` · ${[r.contact.name, r.contact.email, r.contact.phone].filter(Boolean).join(" · ")}` : ""}`),
+          r.summary ? el("p", {}, r.summary) : null,
+          el("div", { style: "display:grid;gap:6px;margin-top:8px" }, (r.offers || []).map((o) => el("div", { class: "note", style: "font-size:13px" },
+            el("b", {}, o.business_name), ` · ${o.status}${o.status === "offered" ? ", " + leftText(o.expires_at) : ""}${o.credit_rate != null && o.credit_rate > 30 ? ` · credit rate ${o.credit_rate}% (review)` : ""}`,
+            o.question ? el("div", {}, el("b", {}, "Question: "), o.question) : null,
+            o.question && !o.answer && o.status === "offered" ? (() => { const a = el("input", { placeholder: "Owner's answer (contact details are removed)", style: "width:100%;margin-top:6px" }); return el("div", {}, a, el("button", { class: "btn", style: "margin-top:6px", onclick: async () => { if (!a.value.trim()) return; const { error } = await sb.rpc("admin_answer_lead", { p_offer_id: o.id, p_text: a.value }); if (error) return toast(error.message, "err"); toast("Answer saved"); load(); } }, "Save answer")); })() : o.answer ? el("div", {}, el("b", {}, "Answer: "), o.answer) : null))),
+          (r.credits || []).filter((c) => c.status === "requested").map((c) => el("div", { class: "note", style: "font-size:13px;margin-top:6px" }, `Credit requested: ${c.reason.replace(/_/g, " ")}${c.note ? ", " + c.note : ""} `, el("button", { class: "btn", onclick: async () => { const { error } = await sb.rpc("admin_decide_credit", { p_credit_id: c.id, p_approve: false }); if (error) return toast(error.message, "err"); load(); } }, "Decline"), " ", el("button", { class: "btn primary", onclick: async () => { const { error } = await sb.rpc("admin_decide_credit", { p_credit_id: c.id, p_approve: true }); if (error) return toast(error.message, "err"); load(); } }, "Credit"))))) ) : el("div", { class: "tile" }, el("p", {}, "No owner leads yet. They appear when an owner leaves a contact on the check or quote form.")));
+    };
+    const load = () => sb.rpc("admin_leads").then(({ data, error }) => { if (error) return host.replaceChildren(el("div", { class: "note" }, "Could not load leads: " + error.message)); draw(data || []); });
+    host.append(el("div", { class: "tile" }, el("p", {}, "Loading leads…"))); if (sb) load(); return host;
+  }
   function viewMe() {
     if (!S.user) return el("div", { class: "wrap board" }, el("div", { class: "modal", style: "margin:40px auto;box-shadow:none;border:1px solid var(--line)" }, signinView("/me")));
     const mine = S.listings.filter((p) => p.claimed_by === S.user.id);
@@ -2045,11 +2117,20 @@
     }
     if (c && !isSeeded(c)) { const host = el("div", { class: "dash-sec" }); const draw = (n) => host.replaceChildren(strengthTile("Complete your profile", (c.status === "live" ? "Optional, and each one helps owners choose you. Profiles under 60% are live and receive leads; they just rank after complete ones." : "Cathleen reviews every new profile within one business day. Once she approves it, your profile goes live and owners can find you and send leads. Filling these in now helps owners choose you."), cohostStrengthRows(c, n))); draw(0); main.append(host);
       if (sb) sb.from("cohost_references").select("id", { count: "exact", head: true }).eq("cohost_profile_id", c.id).then(({ count }) => { if (count) draw(count); }); }
+    if (c && c.status === "live" && !isSeeded(c) && sb) main.append(ownerLeadsSection());
     if (c && c.status === "live") main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, "Your leads"), el("a", { class: "count", href: "/leads", style: "text-decoration:underline" }, "Open the Leads desk")), el("div", { class: "tile" }, el("p", {}, `${(n => n === 1 ? "1 owner seeking a co-host matches" : n + " owners seeking a co-host match")(leadsFor(c).length)} your towns and tiers right now. The Leads desk ranks them, drafts your pitch step by step, and tells you when to follow up.`), el("a", { class: "btn primary", href: "/leads" }, "Work my leads"))));
     // Review link: co-hosts share it with past and current clients; it opens the review form on their profile.
     if (c && c.status === "live") { const rlink = `https://pairhost.co/review/${c.slug}`;
       main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, "Your review link"), el("span", { class: "count" }, "Ask clients to review you")),
         el("div", { class: "tile" }, el("p", {}, "Send this to owners you work or worked with. It opens a two-minute review form. Reviews from past clients are approved by Cathleen before they show."), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, el("input", { readonly: true, value: rlink, "aria-label": "Your review link", style: "flex:1;min-width:240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px", onclick: (e) => e.target.select() }), el("button", { class: "btn primary", onclick: async () => { try { await navigator.clipboard.writeText(rlink); toast("Link copied"); } catch (_) { toast("Select the link and copy it.", "err"); } } }, "Copy link"))))); }
+    // Co-host badge: approved co-hosts paste it on their own site or listing profile; it links back to their Pairhost profile.
+    if (c && c.status === "live" && !isSeeded(c)) { const url = `https://pairhost.co/cohost/${c.slug}?utm_source=badge`;
+      const snip = `<a href="${url}" target="_blank" rel="noopener"><img src="https://pairhost.co/brand/checked-badge.svg" width="220" height="48" alt="${String(c.business_name).replace(/"/g, "&quot;")} is checked on Pairhost"></a>`;
+      main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, "Your Pairhost badge"), el("span", { class: "count" }, "Show owners you are approved")),
+        el("div", { class: "tile" }, el("img", { src: "/brand/checked-badge.svg", width: 220, height: 48, alt: "Checked on Pairhost badge", style: "display:block;margin:0 0 12px;max-width:100%;height:auto" }),
+          el("p", {}, "Paste this on your website, your Instagram link page or your listing profile. It links to your Pairhost profile."),
+          el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start" }, el("textarea", { readonly: true, "aria-label": "Badge code", rows: 6, style: "flex:1;min-width:240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-family:ui-monospace,monospace", onclick: (e) => e.target.select() }, snip),
+            el("button", { class: "btn primary", onclick: async () => { try { await navigator.clipboard.writeText(snip); track("badge_copied", {}); toast("Badge code copied"); } catch (_) { toast("Select the code and copy it.", "err"); } } }, "Copy code"))))); }
     // Referral link (migration 0013): owners who sign up through it are credited to this co-host.
     if (c && c.status === "live" && sb) { const link = `https://pairhost.co/join/owner?ref=${c.slug}`; const list = el("div", { class: "tile" }, el("p", {}, "Loading…"));
       main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, "Your referral link"), el("span", { class: "count" }, "Owners you bring are credited to you")),
@@ -2350,6 +2431,7 @@
       sb.from("events").select("name, created_at").order("created_at", { ascending: false }).limit(200)]);
     if (stats) main.append(el("div", { class: "stats-grid" }, Object.entries(stats).map(([k, v]) => el("div", { class: "stat" }, el("b", {}, v), el("span", {}, k.replace(/_/g, " "))))));
     main.append(needsPitchesSection());
+    main.append(adminLeadsSection());
     main.append(resetRequestsSection());
     main.append(contactsSection());
     const act = async (fn, msg) => { const { error } = await fn(); if (error) return toast(error.message, "err"); toast(msg); await loadData(); rerender(); };
