@@ -1197,8 +1197,8 @@
       }
       const fixes = el("div", { class: "grade-fixes" }, el("h3", {}, "Your top fixes"), el("ol", {}, g.fixes.map((x) => el("li", {}, x))));
       const ai = r.ai_fixes && r.ai_fixes.length ? el("div", { class: "grade-fixes" }, el("h3", {}, "Title and description ideas"), el("p", { class: "fine", style: "margin:0 0 6px" }, "Written by AI from the facts above, not from your whole page."), el("ol", {}, r.ai_fixes.map((x) => el("li", {}, x)))) : null;
-      // Shared address: an HTML page with the grade in its link preview (crawlers do not run JS), which then sends people to /check?l=<id>.
-      const shareUrl = `${(window.SH_CONFIG || {}).supabaseUrl}/functions/v1/share-report?l=${encodeURIComponent(r.listing_id)}`;
+      // Short shared address pairhost.co/r/<id>: the app rewrites it to /check?l=<id> (GitHub Pages serves 404.html, the app shell, for it). The share-report function still serves og tags but its gateway sends text/plain, so it is not used.
+      const shareUrl = `https://pairhost.co/r/${encodeURIComponent(r.listing_id)}`;
       const share = el("button", { class: "btn", type: "button", onclick: async () => { funnel("grade_share", { platform: r.platform }); try { if (navigator.share) await navigator.share({ title: `${g.grade || ""} for ${f.title || "my listing"} · Pairhost listing check`, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast("Link copied"); } } catch (e) { /* share sheet closed */ } } }, "Share this report");
       const again = el("button", { class: "btn", type: "button", onclick: () => { gl.value = ""; gout.replaceChildren(); try { history.replaceState(null, "", "/check"); } catch (e) {} gl.focus(); } }, "Check another listing");
       const costHost = el("div", { class: "grade-cost" });
@@ -2675,6 +2675,7 @@
   // render(scroll, keep, restoreY): keep = refresh in place (same page, new data): no scroll reset, no page_view event. restoreY = Back/forward scroll.
   async function render(scroll, keep, restoreY) {
     const my = ++renderSeq;
+    { const m = /^\/r\/(v?\d{4,25})\/?$/.exec(location.pathname); if (m) { try { history.replaceState(history.state, "", `/check?l=${m[1]}`); } catch (e) {} } } // short share address pairhost.co/r/<id>
     const [route, arg] = curPath().replace(/^\//, "").split("/");
     const app = $("#app");
     if ((route === "guides" || route === "ask") && app.querySelector("h1")) return; // pre-rendered guide: keep the static page
