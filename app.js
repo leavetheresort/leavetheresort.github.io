@@ -1219,16 +1219,16 @@
     const link = el("input", { type: "url", name: "link", placeholder: "https://www.airbnb.com/rooms/… (optional)" });
     const c = el("input", { name: "contact", required: true, autocomplete: "tel", placeholder: "Mobile phone or email", "aria-label": "Mobile phone or email" });
     const btn = el("button", { class: "btn primary lg", type: "submit" }, "Send me two local co-host quotes");
-    const s2 = el("div", { class: "qstep", style: "display:grid;gap:14px", hidden: true }, field("Bedrooms", beds), field("Listing link", link, "Optional."), field("Mobile phone or email", c, "Where to send the quotes. No account needed yet."), btn,
+    const s2 = el("div", { class: "qstep", style: "display:grid;gap:14px", hidden: true }, el("p", { class: "qstep-n" }, "Step 2 of 2"), field("Bedrooms", beds), field("Listing link", link, "Optional."), field("Mobile phone or email", c, "Where to send the quotes. No account needed yet."), btn,
       el("button", { class: "town-quiet", type: "button", style: "justify-self:start", onclick: () => { s2.hidden = true; s1.hidden = false; } }, "Back to town"));
-    const s1 = el("div", { class: "qstep", style: "display:grid;gap:14px" }, field("Which town is the home in?", ts), el("p", { class: "hint", style: "margin:0" }, "Takes 30 seconds. No phone number yet."),
+    const s1 = el("div", { class: "qstep", style: "display:grid;gap:14px" }, el("p", { class: "qstep-n" }, "Step 1 of 2"), field("Which town is the home in?", ts), el("p", { class: "hint", style: "margin:0" }, "Takes 30 seconds. No phone number yet."),
       el("button", { class: "btn primary lg", type: "button", onclick: () => { if (!ts.value) return toast("Choose a town", "err"); funnel("quote_step_2", { mode: "new" }); s1.hidden = true; s2.hidden = false; beds.focus(); } }, "Next"),
-      el("p", { class: "fine", style: "text-align:left" }, "Free. Want numbers first? ", el("a", { href: "/check", style: "text-decoration:underline" }, "Check my listing"), "."));
+      el("p", { class: "fine", style: "text-align:left" }, "Free. Want numbers first? ", el("a", { href: "/check", style: "text-decoration:underline" }, "Check my listing")));
     const form = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!ts.value) { s2.hidden = true; s1.hidden = false; return toast("Choose a town", "err"); } if (beds.value === "") return toast("Enter the bedrooms", "err"); btn.disabled = true;
       try { await sendQuoteRequest({ town: ts.value, beds: Math.max(0, +beds.value || 0), link: link.value.trim(), contact: c.value }, "quote"); track("quote_submit", { mode: "new" }); form.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
       s1, s2);
     form.addEventListener("focusin", () => funnel("quote_step_1", { mode: "new" }));
-    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "Get two local co\u2011host quotes"), el("p", {}, "Pick your town, then two quick details. Two vetted Poconos co-hosts send you their fees. Free, no account."))), form, el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));
+    return el("div", { class: "wrap board quote-one", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Free co-host quotes"), el("h1", {}, "Get two local co\u2011host quotes"), el("p", {}, "Pick your town, then two quick details. Two vetted Poconos co-hosts send you their fees. Free, no account."))), form, el("div", { class: "trust-rule" }, el("p", {}, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself.")));
   }
 
   function viewCalculator() {

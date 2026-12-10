@@ -1148,3 +1148,10 @@ img { max-width: 100%; height: auto; }
 .door b { display: block; }
 .join-choose .trust-rule { border-top: 1px solid var(--line); padding-top: var(--sp-3); max-width: 640px; }
 .join-choose .trust-rule p { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+
+/* Q: owner quote form (v71) */
+.quote-one .eyebrow { display: block; margin: 0 0 var(--sp-2); text-transform: uppercase; letter-spacing: .14em; font-size: var(--fs-xs); }
+.quote-one .board-hd h1 { font-size: var(--fs-3xl); line-height: 1.1; letter-spacing: -.02em; }
+.quote-one .qstep-n { margin: 0; font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--ink-3); }
+.quote-one .trust-rule { border-top: 1px solid var(--line); padding-top: var(--sp-3); margin-top: var(--sp-5); max-width: 640px; }
+.quote-one .trust-rule p { font-size: var(--fs-sm); line-height: 1.6; color: var(--ink-2); margin: 0; }
