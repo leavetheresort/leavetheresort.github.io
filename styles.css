@@ -1089,3 +1089,21 @@ img { max-width: 100%; height: auto; }
 .ask-ans{padding:18px 20px;border:1px solid var(--line,#e6e6e6);border-radius:var(--radius);margin-bottom:12px}.ask-ans b{display:block;font-size:17px;margin-bottom:6px}.ask-ans p{margin:0 0 10px;color:var(--ink-2);font-size:15px;line-height:1.55}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:480px){.ask-form{flex-direction:column}}
+
+/* Q v3: guides use .doc; links, tables, cards and CTA tokenised */
+.guide.doc { max-width: 700px; }
+.guide.doc h1 { font-size: var(--fs-3xl); }
+.doc p a, .doc li a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.doc p a:hover, .doc li a:hover { color: var(--brand); text-decoration-thickness: 2px; }
+.guide.doc table { font-size: var(--fs-sm); border: 1px solid var(--line); border-radius: 12px; }
+.guide.doc th { background: var(--bg-soft); font-weight: 700; color: var(--ink); }
+.guide.doc td, .guide.doc th { padding: 10px 14px; }
+.guide.doc h2:first-of-type { border-top: 0; padding-top: 0; }
+.guide-card { border-radius: 16px; padding: var(--sp-3); transition: border-color .16s ease, box-shadow .16s ease; }
+.guide-card:hover { border-color: var(--brand); box-shadow: 0 6px 20px rgba(162,60,90,.10); }
+.guide-card b { font-size: var(--fs-md); color: var(--ink); }
+.guide-card span { color: var(--ink-3); }
+.guide-cta { border-radius: 16px; padding: var(--sp-4) var(--sp-3); }
+.guide-cta h2 { font-size: var(--fs-xl); border: 0; padding: 0; margin: 0 0 var(--sp-1); }
+.guide-cta a:not(.btn) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .guide-card { transition: none; } }
