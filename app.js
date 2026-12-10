@@ -2142,7 +2142,15 @@
     const draw = (all) => {
       const rows = all.filter((r) => cfg.staging || !r.is_test);
       const cnt = (st) => rows.filter((r) => r.state === st).length;
-      host.replaceChildren(el("div", { class: "results-hd" }, el("h2", {}, "Owner leads"), el("span", { class: "count" }, `New ${cnt("new")} · Offered ${cnt("offered")} · Accepted ${cnt("accepted")} · Credited ${cnt("credited")}`)),
+      const day = 864e5, offs = rows.flatMap((r) => r.offers || []);
+      const newToday = rows.filter((r) => Date.now() - new Date(r.created_at) < day).length;
+      const unanswered = offs.filter((o) => o.question && !o.answer && o.status === "offered").length;
+      const stale = rows.filter((r) => (r.state === "new" || r.state === "offered") && Date.now() - new Date(r.created_at) > day).length;
+      const credits = rows.reduce((n, r) => n + (r.credits || []).filter((c) => c.status === "requested").length, 0);
+      const stat = (n, label, warn) => el("div", { class: "digest-stat" + (warn && n ? " warn" : "") }, el("b", {}, String(n)), el("span", {}, label));
+      host.replaceChildren(el("div", { class: "digest" }, el("h2", {}, "Today's digest"),
+        el("div", { class: "digest-row" }, stat(newToday, "new leads, last 24 h"), stat(unanswered, "questions to answer", true), stat(stale, "leads over 24 h old", true), stat(credits, "credit requests", true))),
+        el("div", { class: "results-hd" }, el("h2", {}, "Owner leads"), el("span", { class: "count" }, `New ${cnt("new")} · Offered ${cnt("offered")} · Accepted ${cnt("accepted")} · Credited ${cnt("credited")}`)),
         rows.length ? el("div", { class: "posts" }, rows.map((r) => el("div", { class: "post" },
           el("div", { class: "top" }, el("h3", {}, `${r.town_slug ? HM.townName(r.town_slug) : "?"}${r.bedrooms != null ? `, ${r.bedrooms} BR` : ""}`), el("span", { class: "st " + (r.state === "accepted" ? "launching" : "live") }, r.state)),
           el("div", { class: "m" }, `${ago(r.created_at)} · ${r.job || "job not given"}${r.contact ? ` · ${[r.contact.name, r.contact.email, r.contact.phone].filter(Boolean).join(" · ")}` : ""}`),
