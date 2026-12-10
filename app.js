@@ -904,7 +904,7 @@
         ...(c.portfolio || []).filter((p) => !/^Listing \d+$/.test(p.title || "")).slice(0, 2).map((p, i) => el("div", p.photo ? { style: photoBg(p.photo) } : { class: "name-hero" }, el("div", { class: p.photo ? "caption" : "" }, p.title, el("small", {}, `${p.bedrooms ? p.bedrooms + " BR · " : ""}${T.propertyTiers[p.tier] || ""}`))))) : null,
       el("div", { class: "pgrid" },
         el("div", {},
-          el("div", { class: "sec" }, dupHead(c) ? null : el("h3", {}, headlineOf(c)), c.bio ? el("p", {}, c.bio) : null),
+          el("div", { class: "sec" }, dupHead(c) || (!c.headline && !c.bio) ? null : el("h3", {}, headlineOf(c)), c.bio ? el("p", {}, c.bio) : null),
           el("div", { class: "sec" }, el("div", { class: "facts" },
             fact("📅", c.years_experience > 0 ? `${c.years_experience} years co-hosting` : "Not provided", "Experience"), fact("🏘", c.properties_managed > 0 ? `${pl(c.properties_managed, "property", "properties")} under management` : "Not provided", "Portfolio size"),
             fact("👥", T.businessType[c.business_type], "Business type"), styleLine(c) ? fact("🛠", styleLine(c).replace(/, /g, " + "), "Hosting style") : null,

@@ -1255,3 +1255,6 @@ img { max-width: 100%; height: auto; }
 /* Q: unclaimed profile has one action block (top); drop the duplicate side card */
 .profile .pgrid:has(.seed-side) { grid-template-columns: minmax(0, 720px); }
 .profile .seed-side { display: none; }
+/* Q: claimed profile: nested Fees/Trust sections no longer stack a second rule; no auto headline that repeats the title */
+.profile .sec .sec { padding: 24px 0 0; border-bottom: 0; margin-top: 24px; border-top: 1px solid var(--line); }
+.profile .sec .facts + .sec { margin-top: 24px; }
