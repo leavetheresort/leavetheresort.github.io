@@ -1342,3 +1342,13 @@ table.sweep th{font-weight:600;font-size:.9em}
 .doc table.sweep th:not(:first-child), .doc table.sweep td:not(:first-child) { text-align: right; padding-right: 0; }
 @media (max-width: 480px) { .doc .stat-row { gap: 8px; } .doc .stat-row div { padding: var(--sp-2); } .doc .stat-row b { font-size: 22px; } }
 .doc table.sweep { display: table; width: 100%; border: 0; border-radius: 0; overflow: visible; }
+
+/* /buyers township list: ruled entries, not stacked cards */
+.munis { margin-top: 8px; border-top: 1px solid var(--line); }
+.muni { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.muni-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.muni-top h3 { margin: 0; font-size: 17px; }
+.muni-m { margin: 0 0 6px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.muni-f { margin: 0 0 8px; font-size: 15px; line-height: 1.55; }
+.muni-s { margin: 0; font-size: 13px; color: var(--ink-2); }
+.muni-s a { text-decoration: underline; }

@@ -444,12 +444,11 @@
     const h2 = (t) => el("h2", {}, t);
     const total = BUYERS.counties.reduce((n, c) => n + c.rows.length, 0);
     const mark = (m) => el("span", { class: "chip mk-" + m.toLowerCase() }, m);
-    const row = (r) => el("div", { class: "post rule-card" }, el("div", { class: "top" }, el("h3", {}, r.m), mark(r.mark)),
-      el("p", { class: "m", style: "margin:0 0 6px" }, `Covers: ${r.covers}`),
-      el("p", { style: "margin:0 0 6px" }, el("b", {}, "Rule: "), r.mark === "Unknown" ? "Unknown" : r.permit),
-      el("p", { class: "found" }, r.found),
-      r.priv && r.priv !== "none" && r.priv !== "none large" ? el("p", { class: "m", style: "margin:0 0 6px" }, `Private communities: ${r.priv}`) : null,
-      el("p", { class: "fine", style: "text-align:left;margin:0" }, `Confirmed on / source: ${r.status}. `, el("a", { href: `mailto:support@pairhost.co?subject=${encodeURIComponent("Pairhost /buyers: " + r.m)}`, style: "text-decoration:underline" }, "Something wrong? Tell us")));
+    const row = (r) => el("div", { class: "muni" }, el("div", { class: "muni-top" }, el("h3", {}, r.m), mark(r.mark)),
+      el("p", { class: "muni-m" }, `Covers ${r.covers}. Rule: ${r.mark === "Unknown" ? "Unknown" : r.permit}.`),
+      el("p", { class: "muni-f" }, r.found),
+      r.priv && r.priv !== "none" && r.priv !== "none large" ? el("p", { class: "muni-m" }, `Private communities: ${r.priv}.`) : null,
+      el("p", { class: "muni-s" }, `Source: ${r.status}. `, el("a", { href: `mailto:support@pairhost.co?subject=${encodeURIComponent("Pairhost /buyers: " + r.m)}` }, "Something wrong? Tell us")));
     const stageBtn = (k, l) => { const b = el("button", { type: "button", class: "fbtn" + (stage === k ? " on" : ""), onclick: () => { stage = k; [...b.parentNode.children].forEach((x) => x.classList.toggle("on", x === b)); } }, l); return b; };
     return el("div", { class: "wrap board doc wide" },
       pageBanner(HOMES[4]),
@@ -462,7 +461,7 @@
       el("p", { style: "margin-top:12px" }, "Private communities add their own layer. If the house is inside Arrowhead Lake, Lake Naomi, Emerald Lakes, Pocono Country Place, Towamensing Trails, Indian Mountain Lake, The Hideout, Wallenpaupack Lake Estates, Saw Creek, Pocono Farms, Penn Estates, Big Bass Lake, Lake Harmony Estates or Split Rock, read the association's rental rules before anything else. Some allow rentals with registration, some cap them, some ban them."),
       h2(`Township table (${total} municipalities)`),
       el("p", { class: "fine", style: "text-align:left" }, el("b", {}, "Confirmed"), " = read on the municipality's site or in ordinance text. ", el("b", {}, "Reported"), " = the June 2026 municipal scorecard (poconovacationhomesales.com, updated July 2026) or a local news story. ", el("b", {}, "Unknown"), " = no public rule found; call the office. Dates are when we checked (Oct 31 2026) unless a source date is older."),
-      ...BUYERS.counties.map((c, i) => el("details", { class: "more", open: i === 0 }, el("summary", {}, `${c.county} (${c.rows.length})`), el("div", { class: "posts", style: "grid-template-columns:1fr;margin-top:10px" }, c.rows.map(row)))),
+      ...BUYERS.counties.map((c, i) => el("details", { class: "more", open: i === 0 }, el("summary", {}, `${c.county} (${c.rows.length})`), el("div", { class: "munis" }, c.rows.map(row)))),
       el("p", { class: "fine", style: "text-align:left" }, "Albrightsville, Blakeslee, Long Pond, Bushkill, Pocono Summit and Lakeville are postal names that span two or more townships. The parcel's municipality governs."),
       el("h3", {}, "Taxes you register for"),
       el("div", { class: "mtable-wrap" }, el("table", { class: "mtable wrap" }, el("thead", {}, el("tr", {}, ["Item", "What we found", "Status"].map((h) => el("th", {}, h)))), el("tbody", {}, BUYERS.taxes.map((r) => el("tr", {}, r.map((x) => el("td", {}, x))))))),
