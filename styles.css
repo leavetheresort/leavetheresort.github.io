@@ -1396,5 +1396,6 @@ table.sweep th{font-weight:600;font-size:.9em}
 
 /* Grid directly followed by a sub-heading: drop the grid's bottom padding so the gap is one step, not 72px + 40px */
 .grid:has(+ .town-sub), .grid:has(+ .pf-proj-cta) { padding-bottom: 0; }
-.pf-proj-cta { margin-bottom: var(--sp-4); }
+.pf-proj-cta { margin-bottom: 0; }
+.board:has(> .pf-proj-cta:last-child) { padding-bottom: var(--sp-5); }
 .grid + .town-sub { margin-top: var(--sp-5); }
