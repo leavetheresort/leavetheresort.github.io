@@ -1386,3 +1386,10 @@ table.sweep th{font-weight:600;font-size:.9em}
 .price-doc .price-owner h3{margin:0 0 var(--sp-1);font-size:var(--fs-md)}
 .price-doc .price-owner > div{margin:0;padding:0}
 .price-doc .price-owner p{line-height:1.5}
+
+/* Q: help accordion uses a brand plus marker, wrapped questions align (Dec 10) */
+.faq summary{list-style:none;display:flex;align-items:flex-start;gap:var(--sp-2);justify-content:space-between;line-height:1.4}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;color:var(--brand);font-weight:500;font-size:var(--fs-xl);line-height:1;margin-top:-1px}
+.faq[open] summary::after{content:"\2212"}
+.faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
