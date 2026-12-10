@@ -1327,6 +1327,7 @@ table.sweep th{font-weight:600;font-size:.9em}
 .mtable.wrap { min-width: 0; table-layout: auto; }
 .mtable.wrap th, .mtable.wrap td { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
 .mtable.wrap td:first-child { font-weight: 600; width: 22%; }
+@media (max-width: 520px) { .mtable.wrap td:first-child { width: auto; } }
 
 /* Projects: few-item layout */
 .pf-proj-cta{margin:var(--sp-4) 0 var(--sp-5);padding:var(--sp-4);display:flex;gap:var(--sp-3);align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bg-soft,#fdf6f8)}
