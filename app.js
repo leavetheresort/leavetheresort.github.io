@@ -1140,12 +1140,13 @@
       const cards = el("div", { class: "grade-cards" }, g.parts.map((p) => gradeCard(p, f)));
       const fixes = el("div", { class: "grade-fixes" }, el("h3", {}, "Your top fixes"), el("ol", {}, g.fixes.map((x) => el("li", {}, x))));
       const ai = r.ai_fixes && r.ai_fixes.length ? el("div", { class: "grade-fixes" }, el("h3", {}, "Title and description ideas"), el("p", { class: "fine", style: "margin:0 0 6px" }, "Written by AI from the facts above, not from your whole page."), el("ol", {}, r.ai_fixes.map((x) => el("li", {}, x)))) : null;
-      const shareUrl = `${location.origin}/check?l=${encodeURIComponent(r.listing_id)}`;
+      // Shared address: an HTML page with the grade in its link preview (crawlers do not run JS), which then sends people to /check?l=<id>.
+      const shareUrl = `${(window.SH_CONFIG || {}).supabaseUrl}/functions/v1/share-report?l=${encodeURIComponent(r.listing_id)}`;
       const share = el("button", { class: "btn", type: "button", onclick: async () => { funnel("grade_share", { platform: r.platform }); try { if (navigator.share) await navigator.share({ title: `${g.grade || ""} for ${f.title || "my listing"} · Pairhost listing check`, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast("Link copied"); } } catch (e) { /* share sheet closed */ } } }, "Share this report");
       const again = el("button", { class: "btn", type: "button", onclick: () => { gl.value = ""; gout.replaceChildren(); try { history.replaceState(null, "", "/check"); } catch (e) {} gl.focus(); } }, "Check another listing");
       const costHost = el("div", { class: "grade-cost" });
       const when = r.fetched_at ? new Date(r.fetched_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
-      gout.replaceChildren(hero, cards, fixes, ai, el("div", { class: "grade-actions" }, share, again), el("p", { class: "fine", style: "text-align:left" }, `Read from the public ${plat} page${when ? " on " + when : ""}. A rule-based check, not a guarantee of bookings. Pairhost is not affiliated with Airbnb or Vrbo.`), el("h2", { class: "grade-cost-h" }, "What a co-host would cost for this home"), costHost);
+      gout.replaceChildren(...[hero, cards, fixes, ai, el("div", { class: "grade-actions" }, share, again), el("p", { class: "fine", style: "text-align:left" }, `Read from the public ${plat} page${when ? " on " + when : ""}. A rule-based check, not a guarantee of bookings. Pairhost is not affiliated with Airbnb or Vrbo.`), el("h2", { class: "grade-cost-h" }, "What a co-host would cost for this home"), costHost].filter(Boolean));
       if (!S.loaded) await loadData();
       const slug = gradeTown(f), n = f.bedrooms;
       const showCost = (sl, nn) => { CALC = { town: sl, beds: nn }; costHost.replaceChildren(costView(sl, nn, r.url)); };
