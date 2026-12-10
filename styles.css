@@ -1230,3 +1230,15 @@ img { max-width: 100%; height: auto; }
 .guide-group h2 { font-size: var(--fs-xl); margin: 0 0 var(--sp-1); padding-top: var(--sp-3); border-top: 1px solid var(--line, #e6e6e6); }
 .guide-group-sub { margin: 0 0 var(--sp-3); color: var(--ink-3); font-size: var(--fs-md); }
 .guide-group .guide-list { margin-top: 0; }
+/* Town page body (Q, Dec 10): ruled fee note, stacked section header on phones, tighter gaps */
+.town-hd ~ .note { background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; padding: var(--sp-3) 0; margin: var(--sp-4) 0 0 !important; }
+.town-hd ~ .results-hd { padding-top: var(--sp-5); }
+.town-hd ~ .results-hd .count { font-size: 14px; }
+@media (max-width: 600px) { .town-hd ~ .results-hd { flex-direction: column; align-items: flex-start; gap: 4px; } .town-hd ~ .results-hd h2 { font-size: 22px; } }
+.town-hd ~ .grid .card { margin-bottom: 0; }
+.town-hd ~ .grid .card .meta ~ * { margin-bottom: 0; }
+.town-hd ~ .town-sub { margin-top: var(--sp-5); }
+.town-hd ~ div > .grid + .town-sub { margin-top: var(--sp-4); }
+.board:has(.town-hd) { padding-bottom: var(--sp-5); }
+.town-hd ~ div > .grid { padding-bottom: 0; margin-bottom: 0; }
+.town-hd ~ div > .grid .card { padding-bottom: 0; margin-bottom: 0; }
