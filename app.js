@@ -692,6 +692,25 @@
         S.user ? null : el("a", { class: "hero-link", href: "/join/owner?mode=private" }, "Have a co-host today? Search quietly"),
         S.user ? null : el("a", { class: "hero-link", href: "/join/cohost" }, "I'm a co-host")),
       el("p", { class: "proof" }, "Every co-host is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."))));
+    if (!dir) {
+      // Y5: a real grade of a public Poconos listing (4 bedrooms, 156 reviews), name, photos and link removed, shown as proof of the free check.
+      const SAMPLE = [
+        ["Title", "F", 35, "Put the area in your title, for example Lake Harmony or Poconos. Guests search by place."],
+        ["Photos", "A", 90, "Strong count. Check the order: best room first."],
+        ["Reviews", "D", 66, "Rated 4.71 across 156 reviews. Under 4.8, so read the last five low scores and fix the repeat."],
+        ["Amenities", "F", 40, "A hot tub is the biggest price lift in the Poconos. If you have one, say so up front."]];
+      main.append(el("section", { class: "wrap home-sample", "aria-label": "Sample listing report" },
+        el("p", { class: "eyebrow" }, "What you get, free"),
+        el("h2", {}, "A real report on a Poconos listing"),
+        el("p", { class: "fine", style: "text-align:left;margin:0 0 12px" }, "A public 4-bedroom near Lake Harmony, read from its Airbnb page. Name, photos and link removed."),
+        el("div", { class: "grade-hero" }, el("div", { class: "grade-big g-F", "aria-label": "Overall grade F" }, "F"),
+          el("div", {}, el("p", { class: "eyebrow" }, "Overall"), el("h3", { style: "margin:0;font-size:20px" }, "58 out of 100"), el("p", { class: "hint", style: "margin:4px 0 0" }, "Strong photos and 156 reviews. The title and amenities are what is holding it back."))),
+        el("div", { class: "grade-cards" }, SAMPLE.map(([label, g, n, fix]) => el("div", { class: "grade-card" },
+          el("div", { class: "grade-card-hd" }, el("h3", {}, label), el("span", { class: "grade-chip g-" + g }, g, el("small", {}, ` ${n}/100`))),
+          el("p", { class: "grade-fix" }, el("b", {}, "Fix: "), fix)))),
+        el("a", { class: "btn primary big", href: "/check" }, "Get this report for my listing"),
+        el("p", { class: "fine", style: "text-align:left;margin-top:8px" }, "A rule-based check, not a guarantee of bookings.")));
+    }
     if (dir) {
       const real = S.cohosts.filter((c) => c.status === "live" && !isSeeded(c)).length;
       main.append(el("section", { class: "wrap dir-hd" },

@@ -1439,3 +1439,5 @@ summary { min-height: 44px; }
 .bn-bar{height:8px;border-radius:99px;background:#eee9df;overflow:hidden;display:block}
 .bn-bar i{display:block;height:100%;background:var(--accent,#1f6f5c);border-radius:99px}
 .bn-txt{grid-column:2;color:#5b5b55;font-size:13px}
+
+.home-sample { padding-top: 28px; padding-bottom: 8px; } .home-sample h2 { margin: 0 0 6px; } .home-sample .grade-hero { margin-top: 8px; }
