@@ -176,6 +176,8 @@
   }
 
   // ---------- Filters (shared by UI + AI search) ----------
+  // One empty-state card for owner-facing lists: tagline eyebrow, plain headline, one clear action, one quiet link.
+  const emptyCard = (title, body, cta, quiet) => el("div", { class: "empty empty2" }, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h3", {}, title), el("p", {}, body), el("a", { class: "btn primary", href: cta[1] }, cta[0]), quiet ? el("a", { class: "empty-quiet", href: quiet[1] }, quiet[0]) : null);
   const emptyFilters = () => ({ towns: [], county: null, minYears: null, minProperties: null, maxProperties: null, hostingStyle: [], propertyTiers: [], businessType: [], services: [], specialties: [], nearTown: null, miles: 10, feeModel: null, verifiedOnly: false, acceptingOnly: false });
   let F = emptyFilters(); let aiQuery = "";
   function applyFilters(list, f) {
@@ -359,7 +361,7 @@
   // Desktop: under the button, kept on screen. Phones: CSS turns the open popover into a bottom sheet.
   const placePop = () => { const pop = document.querySelector(".fpop:not(.hidden)"); if (!pop) return; if (innerWidth < 760) { pop.style.top = pop.style.left = ""; return; } const b = pop.previousElementSibling.getBoundingClientRect(); pop.style.top = b.bottom + 8 + "px"; pop.style.left = Math.max(16, Math.min(b.left, innerWidth - pop.offsetWidth - 16)) + "px"; };
   window.addEventListener("scroll", placePop, { passive: true }); window.addEventListener("resize", placePop);
-  let OPEN_POP = -1; let draftQuery = ""; let softRaf = 0;
+  let HOME_ALL = false; let OPEN_POP = -1; let draftQuery = ""; let softRaf = 0;
   const chipsEl = () => {
     const chips = filterChips(F); if (!chips.length) return null;
     return el("div", { class: "ai-understood" }, aiQuery ? "Understood as:" : "Filters:", chips.map((c) => el("span", { class: "chip" }, c.label, el("button", { "aria-label": "remove " + c.label, onclick: () => { c.undo(); aiQuery = ""; draftQuery = ""; const i = $("#sx-what"); if (i) i.value = ""; softFilters(); focusResults(); } }, "×"))));
@@ -369,8 +371,8 @@
     const res = applyFilters(S.cohosts.filter((c) => c.status === "live"), F);
     return el("div", { class: "wrap", id: "results" },
       el("div", { class: "results-hd" }, el("h2", {}, F.towns.length ? `Co-hosts serving ${HM.townName(F.towns[0])}` : F.county ? `Co-hosts in ${F.county} County` : "Co-hosts in the Poconos"), el("span", { class: "count" }, S.loaded ? `${res.length} of ${S.cohosts.length}` : "loading…")),
-      S.loaded && !S.cohosts.some((c) => !isSeeded(c) && c.status === "live") ? el("div", { class: "empty photo-empty", style: "padding:0 0 24px" }, pageBanner(HOMES[1]), el("h3", {}, "Approved co-hosts are joining now"), el("p", {}, "Cathleen checks every co-host before they go live. The businesses below are listed from public pages and have not joined yet. Owners can get three quotes as soon as the first ones are approved."), el("div", { style: "display:flex;gap:8px;justify-content:center;flex-wrap:wrap" }, el("a", { class: "btn primary", href: "/join/owner" }, "Get quotes"), el("a", { class: "btn", href: "/join/cohost" }, "Join as a co-host"))) : null,
-      !S.loaded ? skeletonGrid() : res.length ? el("div", { class: "grid" }, res.map(cohostCard)) : el("div", { class: "empty" }, "No co-hosts match every filter yet. Remove one, or ", el("a", { href: "/join/owner", style: "text-decoration:underline" }, "get quotes"), " and matching co-hosts will come to you."));
+      S.loaded && !S.cohosts.some((c) => !isSeeded(c) && c.status === "live") ? emptyCard("Approved co-hosts are joining now", "Cathleen checks every co-host before they go live. The businesses below are public listings that have not joined yet. Check your home free and get quotes the day the first ones are approved.", ["Check my listing, free", "/check"], ["Join as a co-host", "/join/cohost"]) : null,
+      !S.loaded ? skeletonGrid() : res.length ? (() => { const cap = location.pathname === "/" && !filterChips(F).length && !HOME_ALL && res.length > 6; return el("div", {}, el("div", { class: "grid" }, (cap ? res.slice(0, 6) : res).map(cohostCard)), cap ? el("p", { style: "text-align:center;margin:20px 0 0" }, el("button", { class: "btn lg", type: "button", onclick: () => { HOME_ALL = true; softResults(); } }, `Show all ${res.length} co-hosts`)) : null); })() : emptyCard("No co-host matches every filter", "Remove one filter to widen the list, or check your home free and matching co-hosts come to you.", ["Check my listing, free", "/check"]));
   }
   function softResults() { const r = $("#results"), c = $(".ai-chips"); if (!r || !c) return; c.replaceChildren(...[chipsEl()].filter(Boolean)); r.replaceWith(resultsSection()); }
   const softResultsSoon = () => { clearTimeout(softRaf); softRaf = setTimeout(softResults, 30); };
@@ -972,8 +974,8 @@
     list.sort((a, b) => { if (PF.sort === "sold" && realSales()) return new Date(b.last_sold_at || 0) - new Date(a.last_sold_at || 0); if (a.status !== b.status) return a.status === "on" ? -1 : 1; const fz = featuredFirst(a, b); if (fz && a.status === "on") return fz; if (PF.sort === "revenue") return (b.revenue_ltm || 0) - (a.revenue_ltm || 0); if (PF.sort === "occupancy") return (a.occupancy ?? 9) - (b.occupancy ?? 9); return new Date(b.turned_on_at || 0) - new Date(a.turned_on_at || 0); });
     main.append(el("div", { class: "results-hd" }, el("h2", {}, PF.tab === "projects" ? "Projects" : "Listings"), el("span", { class: "count" }, `${list.length}`)));
     main.append(list.length ? el("div", { class: "grid" }, list.map(propCard)) : PF.tab === "projects"
-      ? el("div", { class: "empty photo-empty" }, pageBanner(HOMES[6]), el("h3", {}, "No projects here yet"), el("p", {}, "Homes being converted, built or due a refresh show up here. Just bought, building or refreshing? Line up a co-host before you furnish or redo the place, or join as a co-host to be first in line."), el("div", { style: "display:flex;gap:8px;justify-content:center;flex-wrap:wrap" }, el("a", { class: "btn primary", href: "/join/owner" }, "Get quotes"), el("a", { class: "btn", href: "/join/cohost" }, "Join as a co-host"), el("a", { class: "btn", href: "/buyers" }, "Buyer and builder guide")))
-      : el("div", { class: "empty photo-empty" }, pageBanner(HOMES[5]), el("h3", {}, PF.market || PF.town || PF.county ? "No properties in this market yet" : "No properties yet"), el("p", {}, "Owners who want a co-host show up here. Be the first, or join as a co-host to be first in line."), el("div", { style: "display:flex;gap:8px;justify-content:center;flex-wrap:wrap" }, el("a", { class: "btn primary", href: "/join/owner" }, "Get quotes"), el("a", { class: "btn", href: "/join/cohost" }, "Join as a co-host"))));
+      ? emptyCard("No projects here yet", "Just bought, building or refreshing? Line up a co-host before you furnish or redo the place.", ["Check my listing, free", "/check"], ["Buyer and builder guide", "/buyers"])
+      : emptyCard(PF.market || PF.town || PF.county ? "No properties in this market yet" : "No properties yet", "Owners who want a co-host show up here. Check your home free and see what a co-host would cost.", ["Check my listing, free", "/check"], ["Join as a co-host", "/join/cohost"]));
     return main;
   }
   function viewProperty(id) {
@@ -1142,12 +1144,16 @@
     const link = el("input", { type: "url", name: "link", placeholder: "https://www.airbnb.com/rooms/… (optional)" });
     const c = el("input", { name: "contact", required: true, autocomplete: "tel", placeholder: "Mobile phone or email", "aria-label": "Mobile phone or email" });
     const btn = el("button", { class: "btn primary lg", type: "submit" }, "Send me two local co-host quotes");
-    const form = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!ts.value) return toast("Choose a town", "err"); if (beds.value === "") return toast("Enter the bedrooms", "err"); btn.disabled = true;
-      try { await sendQuoteRequest({ town: ts.value, beds: Math.max(0, +beds.value || 0), link: link.value.trim(), contact: c.value }, "quote"); track("quote_submit", { mode: "new" }); form.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
-      el("div", { class: "two" }, field("Town", ts), field("Bedrooms", beds)), field("Listing link", link, "Optional."), field("Mobile phone or email", c, "Where to send the quotes. No account needed yet."), btn,
+    const s2 = el("div", { class: "qstep", style: "display:grid;gap:14px", hidden: true }, field("Bedrooms", beds), field("Listing link", link, "Optional."), field("Mobile phone or email", c, "Where to send the quotes. No account needed yet."), btn,
+      el("button", { class: "town-quiet", type: "button", style: "justify-self:start", onclick: () => { s2.hidden = true; s1.hidden = false; } }, "Back to town"));
+    const s1 = el("div", { class: "qstep", style: "display:grid;gap:14px" }, field("Which town is the home in?", ts), el("p", { class: "hint", style: "margin:0" }, "Takes 30 seconds. No phone number yet."),
+      el("button", { class: "btn primary lg", type: "button", onclick: () => { if (!ts.value) return toast("Choose a town", "err"); funnel("quote_step_2", { mode: "new" }); s1.hidden = true; s2.hidden = false; beds.focus(); } }, "Next"),
       el("p", { class: "fine", style: "text-align:left" }, "Free. Want numbers first? ", el("a", { href: "/check", style: "text-decoration:underline" }, "Check my listing"), "."));
+    const form = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); if (!ts.value) { s2.hidden = true; s1.hidden = false; return toast("Choose a town", "err"); } if (beds.value === "") return toast("Enter the bedrooms", "err"); btn.disabled = true;
+      try { await sendQuoteRequest({ town: ts.value, beds: Math.max(0, +beds.value || 0), link: link.value.trim(), contact: c.value }, "quote"); track("quote_submit", { mode: "new" }); form.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
+      s1, s2);
     form.addEventListener("focusin", () => funnel("quote_step_1", { mode: "new" }));
-    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "Get two local co\u2011host quotes"), el("p", {}, "Four fields, about a minute. Two vetted Poconos co-hosts send you their fees. Free, no account."))), form, el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));
+    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "Get two local co\u2011host quotes"), el("p", {}, "Pick your town, then two quick details. Two vetted Poconos co-hosts send you their fees. Free, no account."))), form, el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));
   }
 
   function viewCalculator() {
@@ -1175,7 +1181,7 @@
       out.append(el("p", { class: "hint", style: "margin:0 0 12px" }, scopeNote), tiles,
         el("p", { class: "fine", style: "text-align:left;margin:0 0 20px" }, "Fee ranges are what live co-hosts publish on Pairhost today, checked at approval. Onboarding fees and minimum terms vary; every quote spells them out."),
         el("div", { class: "results-hd" }, el("h2", {}, r.matches.length ? `Co-hosts who fit a ${CALC.beds} BR in ${tn}` : "Co-hosts"), el("a", { class: "count", href: `/town/${CALC.town}`, style: "text-decoration:underline" }, `All of ${tn}`)),
-        r.matches.length ? el("div", { class: "grid" }, r.matches.map(cohostCard)) : el("div", { class: "empty" }, "No live co-hosts yet. Get quotes and we notify you as they join."),
+        r.matches.length ? el("div", { class: "grid" }, r.matches.map(cohostCard)) : emptyCard("No live co-hosts here yet", "Get quotes and we tell you the day one joins.", ["Get quotes", "/join/owner"]),
         el("div", { class: "tile", style: "margin-top:24px;text-align:center;background:var(--bg-soft);border-color:var(--bg-soft)" }, el("h3", {}, "Get real quotes, free"), el("p", {}, `Tell co-hosts serving ${tn} about your ${CALC.beds} BR. They pitch with their exact fee, onboarding terms and a plan. Three quotes within 48 hours, or Pairhost finds them.`), el("div", { class: "row-btns", style: "justify-content:center" }, el("a", { class: "btn primary lg", href: "/join/owner?mode=private", onclick: () => { startPrivate(); Object.assign(WZ.owner, { town_slug: CALC.town, bedrooms: CALC.beds }); saveWz("owner"); track("calculator_private_start", { town: CALC.town }); } }, "I have a co-host: search quietly"), el("a", { class: "btn lg", href: "/join/owner", onclick: () => { const base = (WZ.owner || {}).step >= 3 || (WZ.owner || {}).mode === "private" ? {} : (WZ.owner || {}); WZ.owner = { ...base, town_slug: CALC.town, bedrooms: CALC.beds }; saveWz("owner"); track("calculator_get_quotes", { town: CALC.town, beds: CALC.beds }); } }, "Get quotes"))));
     };
     ts.onchange = draw; beds.oninput = draw;

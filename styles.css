@@ -984,3 +984,11 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
 .town-sub{font-size:15px;margin:24px 0 6px;color:#6a6a6a}
 .town-list .card.compact{border:1px solid #eee;border-radius:12px}
 .town-more{margin:8px 0 0}
+
+.empty2{max-width:520px;margin:24px auto 48px;padding:36px 24px;text-align:center;background:#fff;border:1px solid #eee;border-radius:16px}
+.empty2 .eyebrow{text-transform:none;letter-spacing:.4px;font-size:15px;margin:0 0 10px}
+.empty2 h3{margin:0 0 8px;font-size:22px;color:var(--ink)}
+.empty2 p{margin:0 0 18px}
+.empty2 .btn.primary{display:inline-block}
+.empty-quiet{display:block;margin-top:14px;font-size:14px;color:#6a6a6a;text-decoration:underline}
+.qstep[hidden] { display: none !important; }
