@@ -1160,3 +1160,16 @@ img { max-width: 100%; height: auto; }
 .cohost-one .eyebrow { display: block; margin: 0 0 var(--sp-2); text-transform: uppercase; letter-spacing: .14em; font-size: var(--fs-xs); }
 .cohost-one h1 { font-size: var(--fs-3xl); line-height: 1.1; letter-spacing: -.02em; }
 .cohost-one .qstep-n { margin: 0 0 var(--sp-4); font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--ink-3); }
+
+/* Q: town page header on the design system */
+.town-hd .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;margin:0 0 14px}
+.town-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.town-acts .btn.primary{grid-column:1/-1}
+.town-acts .btn{text-align:center;justify-self:stretch;width:auto}
+.town-quiet{grid-column:1/-1;justify-self:start;padding:8px 0}
+@media(min-width:720px){.town-acts{display:flex}.town-acts .btn.primary{flex:0 0 auto}.town-quiet{padding:12px 4px}}
+.town-hd{flex-direction:column;align-items:stretch}
+.town-hd>div{width:100%}
+@media(min-width:720px){.town-hd{flex-direction:row;align-items:flex-end;justify-content:space-between}.town-hd>div{width:auto}}
+.town-acts .btn{grid-column:1/-1}
+@media(min-width:720px){.town-acts .btn{grid-column:auto}}
