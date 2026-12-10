@@ -1186,3 +1186,13 @@ img { max-width: 100%; height: auto; }
 .price-doc .price-tile > .btn{width:100%;justify-content:center;margin-top:var(--sp-1)}
 .price-doc .price-tile:nth-child(2){border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
 .price-doc .fine{margin-top:var(--sp-4)}
+
+/* Q: property feed header and filters */
+.board-hd .eyebrow.eyebrow-caps { display: block; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; margin: 0 0 var(--sp-2); }
+@media (max-width: 640px) {
+  .board > .filters .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow: visible; }
+  .board > .filters .wrap .fbtn { width: 100%; min-width: 0; }
+  .board-hd > div:last-child { width: 100%; }
+  .board-hd > div:last-child .btn { flex: 1 1 0; justify-content: center; text-align: center; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+  .board > .filters .wrap select.fbtn { text-overflow: ellipsis; font-size: 15px; }
+}

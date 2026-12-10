@@ -960,7 +960,7 @@
     const onCount = S.listings.filter((p) => p.status === "on").length;
     const newToday = S.listings.filter((p) => p.status === "on" && p.turned_on_at && (Date.now() - new Date(p.turned_on_at)) < 864e5).length;
     main.append(el("div", { class: "board-hd" },
-      el("div", {}, el("h1", {}, PF.tab === "projects" ? "Projects: homes becoming rentals, and homes due a refresh" : "Property feed"),
+      el("div", {}, el("span", { class: "eyebrow eyebrow-caps" }, PF.tab === "projects" ? "Projects" : "Owners looking for a co-host"), el("h1", {}, PF.tab === "projects" ? "Projects: homes becoming rentals, and homes due a refresh" : "Property feed"),
         el("p", {}, PF.tab === "projects" ? `Owners converting a home, building new, or giving a tired rental a refresh. A refresh counts as a project too. ${(n => n === 0 ? "None are" : n === 1 ? "1 is" : n + " are")(projects.filter((p) => p.status === "on").length)} looking for a co-host to get involved early. Pitch with your profile.` : `Every rental we track in the markets Pairhost covers, listed or not. ${onCount === 1 ? "1 owner is" : onCount + " owners are"} seeking a co-host right now, ${newToday} since yesterday. Check back daily.`)),
       el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, el("button", { class: "btn", onclick: () => saveSearch("listings") }, "🔔 Save this search"), el("a", { class: "btn primary", href: "/join/owner" }, "Get quotes"))));
     main.append(el("div", { class: "tabs" }, [["all", "All"], ["live", "Live listings"], ["projects", `Projects (${projects.length})`]].map(([k, l]) => el("button", { class: "tab" + (PF.tab === k ? " on" : ""), onclick: () => { PF.tab = k; go(k === "projects" ? "/projects" : "/properties"); } }, l))));
