@@ -1538,6 +1538,7 @@
     if (!c) { main.append(el("div", { class: "tile" }, el("p", {}, "Create your co-host profile first. Leads are matched to the towns, tiers and services on it."), el("a", { class: "btn primary", href: "/join/cohost" }, "Create my profile"))); return main; }
     if (c.status !== "live") { main.append(el("div", { class: "tile" }, el("p", {}, "Your profile is under review. Leads unlock the moment it goes live, usually within one business day."))); return main; }
     pushPrePrompt("leads");
+    markLeadsSeen();
     main.append(el("div", { class: "coach" }, el("b", {}, "How to work a lead when sales is not your thing"), el("ol", {},
       el("li", {}, "Pitch within a day of a listing turning On. The first three pitches get most of the replies."),
       el("li", {}, "Open with their problem, then one thing you would do in the first 30 days, then one easy next step. The builder does this for you."),
@@ -2547,9 +2548,18 @@
   }
 
   // ---------- Header / router ----------
+  // New leads since the co-host last opened the Leads desk (seen time kept in this browser only).
+  const leadsSeenKey = () => "sh_leads_seen_" + (S.user ? S.user.id : "");
+  function newLeadCount() {
+    const c = S.myCohost; if (!S.user || !c || c.status !== "live" || !S.loaded || S.offline) return 0;
+    let seen = 0; try { seen = +localStorage.getItem(leadsSeenKey()) || 0; } catch (_) {}
+    if (!seen) seen = Date.now() - 7 * 864e5;
+    return leadsFor(c).filter((p) => p.turned_on_at && new Date(p.turned_on_at).getTime() > seen).length;
+  }
+  function markLeadsSeen() { try { localStorage.setItem(leadsSeenKey(), String(Date.now())); } catch (_) {} renderHeader(); }
   function renderHeader() {
     const slot = $("#auth-slot"); if (!slot) return; slot.innerHTML = "";
-    if (S.user) slot.append(el("a", { class: "btn", href: "/inbox" }, "Inbox", S.unread ? el("span", { class: "bdg" }, S.unread) : null), el("a", { class: "btn primary", href: "/me" }, S.profile?.full_name ? S.profile.full_name.split(" ")[0] : "Dashboard"));
+    if (S.user) slot.append(newLeadCount() ? el("a", { class: "btn", href: "/leads" }, "Leads", el("span", { class: "bdg" }, newLeadCount())) : null, el("a", { class: "btn", href: "/inbox" }, "Inbox", S.unread ? el("span", { class: "bdg" }, S.unread) : null), el("a", { class: "btn primary", href: "/me" }, S.profile?.full_name ? S.profile.full_name.split(" ")[0] : "Dashboard"));
     else slot.append(el("button", { class: "btn ghost", onclick: () => openModal(signinView(curPath())) }, "Sign in"), el("button", { class: "btn primary", onclick: () => openModal(roleChooser()) }, "Get started"));
   }
   // Role first: every new person picks a side before they see a form. Returning users sign in; the account remembers the side.
