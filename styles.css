@@ -1224,3 +1224,9 @@ img { max-width: 100%; height: auto; }
 .check-result + .split + form > .fine{line-height:1.5;margin:0}
 
 .pf-filters .wrap { flex-wrap: wrap; overflow: visible; }
+
+/* Guides index: grouped sections (Q, Dec 10) */
+.guide-group { margin-top: var(--sp-5); }
+.guide-group h2 { font-size: var(--fs-xl); margin: 0 0 var(--sp-1); padding-top: var(--sp-3); border-top: 1px solid var(--line, #e6e6e6); }
+.guide-group-sub { margin: 0 0 var(--sp-3); color: var(--ink-3); font-size: var(--fs-md); }
+.guide-group .guide-list { margin-top: 0; }
