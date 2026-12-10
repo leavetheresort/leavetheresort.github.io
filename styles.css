@@ -390,7 +390,7 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .card .typeline { color: var(--ink-2); font-size: 12px; margin: 2px 0 0; }
 
 /* Full business name on the no-logo card image (CEO: names, not abbreviations) */
-.card .ph.mono .ini.name { width: auto; height: auto; max-width: 84%; min-height: 0; padding: 12px 16px; border-radius: 14px; font-size: 17px; line-height: 1.2; letter-spacing: .3px; text-align: center; text-transform: none; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .ph.mono .ini.name { width: auto; height: auto; max-width: 84%; min-height: 0; padding: 12px 16px; border-radius: 14px; font-size: 17px; line-height: 1.2; letter-spacing: .3px; text-align: center; text-transform: none; white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 640px) { .card .ph.mono .ini.name { font-size: 15px; } }
 
 /* Seeded profile: the business's own logo beside its name */
@@ -1291,3 +1291,11 @@ table.sweep th{font-weight:600;font-size:.9em}
 /* Q: monogram cards name the business as a small caption on the photo, not a box over its middle */
 .card .ph.mono .ini.name { top: auto; left: 10px; bottom: 10px; right: auto; transform: none; max-width: calc(100% - 20px); padding: 6px 12px; border-radius: 999px; font-size: 13px; line-height: 1.25; -webkit-line-clamp: 1; }
 @media (max-width: 640px) { .card .ph.mono .ini.name { font-size: 13px; } }
+
+/* Q: text tables (buyers taxes) wrap on phones instead of clipping */
+@media (max-width: 640px) {
+  .mtable.wrap { min-width: 0; font-size: 13.5px; }
+  .mtable.wrap th, .mtable.wrap td { white-space: normal; overflow-wrap: break-word; padding: 10px 10px; vertical-align: top; }
+  .mtable.wrap td:first-child { font-weight: 600; min-width: 92px; }
+  .mtable.wrap th:last-child, .mtable.wrap td:last-child { min-width: 84px; font-size: 12.5px; }
+}
