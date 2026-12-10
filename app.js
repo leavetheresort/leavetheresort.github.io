@@ -1093,7 +1093,7 @@
     const link = el("input", { type: "url", name: "link", placeholder: "https://www.airbnb.com/rooms/… (optional)" });
     const out = el("div", { "aria-live": "polite" });
     const form = el("form", { class: "form", novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!ts.value) return toast("Choose a town", "err"); if (beds.value === "") return toast("Enter the bedrooms", "err"); run(); } },
-      el("div", { class: "two" }, field("Town", ts), field("Bedrooms", beds)), el("details", { class: "opt" }, el("summary", {}, "Add your Airbnb link (optional)"), field("Listing link", link, "We only keep it to help co-hosts quote you.")), el("button", { class: "btn primary lg", type: "submit" }, "Show my estimate"), el("p", { class: "fine", style: "text-align:center;margin:0" }, "Takes a minute. Free, no account, no address."));
+      el("div", { class: "two" }, field("Town", ts), field("Bedrooms", beds)), el("details", { class: "opt" }, el("summary", {}, "Add your Airbnb link (optional)"), field("Listing link", link, "We only keep it to help co-hosts quote you.")), el("button", { class: "btn lg alt", type: "submit" }, "Show my estimate"), el("p", { class: "fine", style: "text-align:center;margin:0" }, "Takes a minute. Free, no account, no address."));
     const costView = (slug, n, linkVal) => {
       const t = HM.townBySlug(slug);
       const f = calcFees(slug, n), rev = checkRevenue(slug, n), name = t ? t.name : slug;
@@ -1180,7 +1180,7 @@
       out.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     if (qs.get("town") && qs.get("beds") !== null && qs.get("beds") !== "" && HM.townBySlug(qs.get("town"))) { let tries = 0; const go = () => {  if (out.isConnected) run(); else if (++tries < 30) setTimeout(go, 100); }; if (S.loaded) go(); else loadData().then(go); }
-    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd check-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "How good is your listing? Get your grade."), el("p", {}, "Paste your public Airbnb or Vrbo link. See a report card in seconds, the top fixes, and what a Poconos co-host would cost."))),
+    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd check-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Free listing check"), el("h1", {}, "How good is your listing? Get your grade."), el("p", {}, "Paste your public Airbnb or Vrbo link. See a report card in seconds, the top fixes, and what a Poconos co-host would cost."))),
       shared ? null : el("ol", { class: "check-steps" }, el("li", {}, el("b", {}, "1"), "Paste your link"), el("li", {}, el("b", {}, "2"), "Your grade and fixes"), el("li", {}, el("b", {}, "3"), "Two local quotes, if you want them")),
       ...(shared ? [gout, el("h2", { class: "grade-cost-h", style: "font-size:18px" }, "Grade another listing"), gform] : [gform, gout]), el("div", { class: "check-fallback", id: "check-fallback" }, el("h2", {}, "No link, or it would not read?"), el("p", { class: "hint", style: "margin:0 0 10px" }, "Pick your town and bedrooms for a yearly revenue estimate, the co-host fee and what you keep."), form, out),
       el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));

@@ -1129,3 +1129,14 @@ img { max-width: 100%; height: auto; }
 .step .n { width: auto; height: auto; background: none; font-family: var(--head); font-size: var(--fs-xs, 12px); }
 .hero + .how { padding: var(--sp-3, 16px) 0 var(--sp-5, 40px); }
 .how h2 { margin-bottom: var(--sp-4, 24px); }
+
+/* Q: /check editorial steps and one primary action (Dec 10 2026) */
+.check-steps { gap: var(--sp-4, 24px); margin: var(--sp-3, 16px) 0 var(--sp-4, 24px); }
+.check-steps li { background: transparent; border: 0; border-top: 1px solid var(--line, #eee); border-radius: 0; padding: 12px 0 0; align-items: flex-start; font-size: var(--fs-sm, 14px); color: var(--ink-2); }
+.check-steps b { width: auto; height: auto; background: none; color: var(--brand, #a23c5a); border-radius: 0; font-size: var(--fs-xs, 12px); letter-spacing: .08em; text-transform: uppercase; }
+.check-steps b::before { content: "Step "; }
+.check-steps li { flex-direction: column; gap: 2px; }
+.btn.alt { background: #fff; color: var(--brand, #a23c5a); border-color: var(--brand, #a23c5a); }
+.btn.alt:hover { background: var(--blush, #fbeef2); }
+@media (max-width: 640px) { .check-steps { gap: 12px; } .check-steps li { text-align: left; font-size: var(--fs-xs, 12px); padding: 10px 0 0; } }
+.check-steps b { display: block; place-items: unset; }
