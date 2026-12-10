@@ -1107,3 +1107,9 @@ img { max-width: 100%; height: auto; }
 .guide-cta h2 { font-size: var(--fs-xl); border: 0; padding: 0; margin: 0 0 var(--sp-1); }
 .guide-cta a:not(.btn) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .guide-card { transition: none; } }
+
+/* Q: help and pricing use the shared .doc style */
+.help-doc .help-jump{margin:0 0 4px}.help-doc h2{margin-top:var(--sp-4)}
+.price-doc h2.price-sub{border-top:0;padding-top:0;margin:var(--sp-4) 0 var(--sp-1)}
+.price-doc .split{margin-top:var(--sp-2)}.price-doc .price-tile{height:auto}
+.board.doc.price-doc{max-width:1080px}
