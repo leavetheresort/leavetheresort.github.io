@@ -1359,3 +1359,5 @@ table.sweep th{font-weight:600;font-size:.9em}
 .faq:hover { border-color: var(--line); }
 .faq summary { min-height: 24px; }
 .faq[open] { padding-bottom: 18px; }
+
+.fine a.inl { display: inline; padding: 0; }

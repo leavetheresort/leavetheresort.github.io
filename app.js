@@ -830,7 +830,7 @@
     setMeta(`${c.business_name} · Poconos co-host (unclaimed listing) · Pairhost`, `${c.bio || c.business_name}. Listed by Pairhost from ${c.source_kind || "a public page"}; not yet claimed by the business.`);
     const np = (v) => v || el("span", { style: "color:#6a6a6a" }, "Not provided");
     const fact = (ic, b, s) => el("div", { class: "fact" }, el("div", { class: "ic" }, ic), el("div", {}, el("b", {}, b), el("span", {}, s)));
-    const removeLink = el("a", { href: "#", class: "fine", style: "text-decoration:underline", onclick: (e) => { e.preventDefault(); seedRemovalDialog(c); } }, "Remove this listing");
+    const removeLink = el("a", { href: "#", class: "inl", style: "text-decoration:underline", onclick: (e) => { e.preventDefault(); seedRemovalDialog(c); } }, "Remove this listing");
     return el("div", { class: "wrap profile" },
       el("a", { class: "back", href: "/" }, "← Back to co-hosts"),
       el("p", { class: "eyebrow" }, "Co-host listing"),
@@ -844,7 +844,7 @@
           el("div", { class: "sec" }, el("h3", {}, "Towns served"), (c.towns || []).length ? el("div", { class: "pills" }, (c.towns || []).map((t) => el("span", { class: "pill" }, HM.townName(t)))) : el("p", {}, "The public page does not name its towns.")),
           el("div", { class: "sec" }, el("h3", {}, "Contact"), el("p", {}, "Phone, email and website stay private until you ask for an intro and the co-host accepts. Tap Request intro above; there is no cost to you.")),
           el("div", { class: "sec" }, el("h3", {}, "Owner reviews"), el("p", {}, "Reviews open once the business claims this profile and is approved.")),
-          el("div", { class: "sec" }, el("p", { class: "fine", style: "text-align:left" }, "Run this business? Claim it with the button above. Want it corrected or removed? ", removeLink, " and it comes down within one business day, no questions asked. Source: ", c.source_url ? el("a", { href: c.source_url, target: "_blank", rel: "noopener nofollow", style: "text-decoration:underline" }, "public page") : "public page", "."))),
+          el("div", { class: "sec" }, el("p", { class: "fine", style: "text-align:left" }, "Run this business? Claim it with the button above. Want it corrected or removed? ", removeLink, " and it comes down within one business day, no questions asked. Source: ", c.source_url ? el("a", { href: c.source_url, class: "inl", target: "_blank", rel: "noopener nofollow", style: "text-decoration:underline" }, "public page") : "public page", "."))),
         el("div", { class: "seed-side" }, el("div", { class: "stickycard" },
           el("div", { class: "price", style: "font-size:20px" }, "Not on Pairhost yet"),
           el("div", { class: "fine", style: "margin:-6px 0 10px" }, "We invite them and tell you what they say."),
