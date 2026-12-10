@@ -1305,3 +1305,18 @@ table.sweep th{font-weight:600;font-size:.9em}
   .results-hd { flex-wrap: wrap; row-gap: 6px; }
   .results-hd .count { flex-basis: 100%; }
 }
+/* Q: wrapped tables (taxes) stack each row into a card on phones instead of squeezing three columns */
+@media (max-width: 520px) {
+  .mtable-wrap:has(.mtable.wrap) { border: 0; box-shadow: none; overflow: visible; }
+  .mtable.wrap, .mtable.wrap tbody, .mtable.wrap tr, .mtable.wrap td { display: block; width: auto; min-width: 0; box-sizing: border-box; }
+  .mtable.wrap { padding: 0; max-width: none; margin: 0; }
+  .mtable.wrap thead { display: none; }
+  .mtable.wrap tr { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 10px; background: var(--surface); }
+  .mtable.wrap td, .mtable.wrap td:first-child, .mtable.wrap td:last-child { padding: 0; border: 0; min-width: 0; font-size: 14px; }
+  .mtable.wrap td:first-child { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .mtable.wrap td:last-child { margin-top: 8px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); overflow-wrap: anywhere; }
+}
+/* Q: the wrapped taxes table wraps its text on desktop too, so no column is clipped */
+.mtable.wrap { min-width: 0; table-layout: auto; }
+.mtable.wrap th, .mtable.wrap td { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
+.mtable.wrap td:first-child { font-weight: 600; width: 22%; }
