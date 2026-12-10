@@ -1393,3 +1393,7 @@ table.sweep th{font-weight:600;font-size:.9em}
 .faq summary::after{content:"+";flex:none;color:var(--brand);font-weight:500;font-size:var(--fs-xl);line-height:1;margin-top:-1px}
 .faq[open] summary::after{content:"\2212"}
 .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+
+/* Grid directly followed by a sub-heading: drop the grid's bottom padding so the gap is one step, not 72px + 40px */
+.grid:has(+ .town-sub) { padding-bottom: 0; }
+.grid + .town-sub { margin-top: var(--sp-5); }
