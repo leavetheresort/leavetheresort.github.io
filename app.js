@@ -1220,6 +1220,9 @@
           const hn = hero.querySelectorAll("p.hint")[1]; if (hn) hn.textContent = `${ov} out of 100, scored on ${scored.length} of 5 parts, with the booking terms you entered.`;
         }));
       }
+      const bn = r.bench && r.bench.parts && r.bench.parts.length ? r.bench : null;
+      const bench = bn ? el("div", { class: "grade-bench" }, el("h3", {}, `How you compare in the ${bn.scope}`), el("p", { class: "fine", style: "margin:0 0 8px;text-align:left" }, `Against ${bn.n} other graded ${bn.beds === 0 ? "studios" : bn.beds + "-bedroom listings"}. Scores only, not earnings.`),
+        el("ul", {}, [...(bn.overall ? [["Overall", bn.overall]] : []), ...bn.parts.map((p) => [p.label, p])].map(([lab, x]) => el("li", {}, el("span", { class: "bn-lab" }, lab), el("span", { class: "bn-bar", role: "img", "aria-label": `${lab}: scores higher than ${x.below} of ${x.of}` }, el("i", { style: `width:${Math.max(4, x.pct)}%` })), el("span", { class: "bn-txt" }, x.below >= x.above ? (x.below ? `higher than ${x.below} of ${x.of}` : `level with the ${x.of}`) : `lower than ${x.above} of ${x.of}`))))) : null;
       const fixes = el("div", { class: "grade-fixes" }, el("h3", {}, "Your top fixes"), el("ol", {}, g.fixes.map((x) => el("li", {}, x))));
       const ai = r.ai_fixes && r.ai_fixes.length ? el("div", { class: "grade-fixes" }, el("h3", {}, "Title and description ideas"), el("p", { class: "fine", style: "margin:0 0 6px" }, "Written by AI from the facts above, not from your whole page."), el("ol", {}, r.ai_fixes.map((x) => el("li", {}, x)))) : null;
       // Short shared address pairhost.co/r/<id>: the app rewrites it to /check?l=<id> (GitHub Pages serves 404.html, the app shell, for it). The share-report function still serves og tags but its gateway sends text/plain, so it is not used.
@@ -1228,7 +1231,7 @@
       const again = el("button", { class: "btn", type: "button", onclick: () => { gl.value = ""; gout.replaceChildren(); try { history.replaceState(null, "", "/check"); } catch (e) {} gl.focus(); } }, "Check another listing");
       const costHost = el("div", { class: "grade-cost" });
       const when = r.fetched_at ? new Date(r.fetched_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
-      gout.replaceChildren(...[hero, cards, fixes, ai, el("div", { class: "grade-actions" }, share, again), el("p", { class: "fine", style: "text-align:left" }, `Read from the public ${plat} page${when ? " on " + when : ""}. A rule-based check, not a guarantee of bookings. Pairhost is not affiliated with Airbnb or Vrbo.`), el("h2", { class: "grade-cost-h" }, "What a co-host would cost for this home"), costHost].filter(Boolean));
+      gout.replaceChildren(...[hero, cards, bench, fixes, ai, el("div", { class: "grade-actions" }, share, again), el("p", { class: "fine", style: "text-align:left" }, `Read from the public ${plat} page${when ? " on " + when : ""}. A rule-based check, not a guarantee of bookings. Pairhost is not affiliated with Airbnb or Vrbo.`), el("h2", { class: "grade-cost-h" }, "What a co-host would cost for this home"), costHost].filter(Boolean));
       if (!S.loaded) await loadData();
       const slug = gradeTown(f), n = f.bedrooms;
       const showCost = (sl, nn) => { CALC = { town: sl, beds: nn }; costHost.replaceChildren(costView(sl, nn, r.url)); };
