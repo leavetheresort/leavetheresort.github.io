@@ -1064,7 +1064,7 @@
     if (error) throw new Error(error.message);
     return token;
   }
-  const quoteDone = (token) => el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "Two local quotes are on the way"), el("p", { class: "lead" }, "Pairhost will send two quotes from vetted co-hosts in your town, usually within 48 hours. No account needed yet."),
+  const quoteDone = (token) => el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "Two local quotes are on the way"), el("p", { class: "lead" }, "Pairhost will send two quotes from vetted co-hosts in your town, usually within 48 hours. If a co-host has a question about your home, Pairhost answers it from what you shared and only reaches out when it needs you. No account needed yet."),
     token ? el("div", { class: "note" }, el("b", {}, "Follow your request: "), el("a", { href: `/request/${token}` }, "see who has been offered it and who replied"), ". Save this private link; anyone with it can see the status (never your contact details).") : null);
   async function viewRequest(token) {
     setMeta("Your request · Pairhost", "Follow your co-host quote request.", "/request"); const m = document.head.querySelector('meta[name="robots"]') || document.head.appendChild(Object.assign(document.createElement("meta"), { name: "robots" })); m.content = "noindex";
@@ -1077,7 +1077,7 @@
     body.replaceChildren(el("h2", {}, acc.length ? `${acc.length} co-host${acc.length > 1 ? "s" : ""} accepted your request` : s.offered ? `Offered to ${s.offered} co-host${s.offered > 1 ? "s" : ""} in ${where}` : `Finding co-hosts in ${where}`),
       el("p", { class: "fine", style: "margin:0 0 8px;text-align:left" }, `Sent ${days ? days + " day" + (days > 1 ? "s" : "") + " ago" : "today"}. Most co-hosts reply within a day.`),
       row("Offered to", s.offered), row("Passed or timed out", s.passed), row("Questions asked", s.questions), row("Answered", s.answered), row("Accepted", acc.length),
-      acc.length ? el("p", { class: "note", style: "margin-top:12px" }, "Accepted by: ", acc.join(", "), ". They will contact you using the details you left.") : el("p", { class: "fine", style: "text-align:left;margin-top:12px" }, "Nothing to do. We pass the request to the next co-host if one does not reply in 24 hours."),
+      acc.length ? el("p", { class: "note", style: "margin-top:12px" }, "Accepted by: ", acc.join(", "), ". They will contact you using the details you left.") : el("p", { class: "fine", style: "text-align:left;margin-top:12px" }, "Nothing to do. We pass the request to the next co-host if one does not reply in 24 hours." + (s.questions > s.answered ? " A co-host has asked a question. Pairhost answers it from what you shared and reaches out only if it needs you." : "")),
       el("p", { style: "margin-top:12px" }, el("a", { class: "btn", href: "/join/owner?mode=private" }, "Make an account to follow this in an inbox")));
     return wrap;
   }
