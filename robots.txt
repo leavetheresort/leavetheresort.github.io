@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /me
+Disallow: /inbox
+Disallow: /leads
+Disallow: /property/
+Disallow: /properties
+Disallow: /projects
+Disallow: /compare/
+Disallow: /handover/
+Disallow: /claim/
+Disallow: /preferences
+Disallow: /signin
+Disallow: /join/
+Sitemap: https://pairhost.co/sitemap.xml
