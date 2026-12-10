@@ -420,9 +420,9 @@
   function viewLegal(kind) {
     const secs = LEGAL[kind === "privacy" ? "privacy" : "terms"];
     setMeta(`${kind === "privacy" ? "Privacy policy" : "Terms of service"} · Pairhost`, kind === "privacy" ? "What Pairhost collects, how private search and masking work, who sees references and documents, and your rights." : "Pairhost terms: owners never pay, co-host plans, listings and claims, private search rules, conduct and liability.");
-    return el("div", { class: "wrap board", style: "max-width:760px" }, el("h1", {}, kind === "privacy" ? "Privacy policy" : "Terms of service"),
-      el("p", { class: "fine", style: "text-align:left" }, "Updated November 3 2026. Questions: support@pairhost.co."),
-      ...secs.map(([h, ps]) => [el("h3", {}, h), ...ps.map((t) => el("p", {}, t))]).flat());
+    return el("div", { class: "wrap board doc" }, el("span", { class: "eyebrow" }, "Legal"), el("h1", {}, kind === "privacy" ? "Privacy policy" : "Terms of service"),
+      el("p", { class: "lead" }, "Updated November 3 2026. Questions: ", el("a", { href: "mailto:support@pairhost.co" }, "support@pairhost.co"), "."),
+      ...secs.map(([h, ps]) => [el("h2", {}, h), ...ps.map((t) => el("p", {}, t))]).flat());
   }
   // /help: the owner and co-host FAQ as an accordion (docs/support/faq.md).
   function viewHelp() {
