@@ -1176,3 +1176,13 @@ img { max-width: 100%; height: auto; }
 @media(min-width:720px){.town-hd{flex-direction:row;align-items:flex-end;justify-content:space-between}.town-hd>div{width:auto}}
 .town-acts .btn{grid-column:1/-1}
 @media(min-width:720px){.town-acts .btn{grid-column:auto}}
+
+/* Q: pricing tiles (Dec 10) - CTAs pinned to the card foot, Pro ruled in brand, tighter rhythm */
+.price-doc .price-tile{display:flex;flex-direction:column;padding:var(--sp-4);gap:0}
+.price-doc .price-tile h3{margin:0 0 var(--sp-2);font-size:var(--fs-md)}
+.price-doc .price-tile .big{margin:0 0 var(--sp-3)}
+.price-doc .price-tile .big small{display:block;margin-top:var(--sp-1)}
+.price-doc .price-tile ul{flex:1;margin:0 0 var(--sp-3)}
+.price-doc .price-tile > .btn{width:100%;justify-content:center;margin-top:var(--sp-1)}
+.price-doc .price-tile:nth-child(2){border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.price-doc .fine{margin-top:var(--sp-4)}
