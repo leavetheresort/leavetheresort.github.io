@@ -1212,3 +1212,13 @@ img { max-width: 100%; height: auto; }
 .dir-hd .dir-note { font-size: var(--fs-sm, 14px); line-height: 1.6; color: var(--ink-2); }
 .dir-hd .eyebrow { line-height: 1.4; }
 .dir-hd .dir-note a { display: inline; min-height: 0; padding: 0; }
+
+/* Q: check result (v82) */
+.check-result h2{font-size:var(--fs-2xl);line-height:1.2;letter-spacing:-.02em}
+.check-result .hint{margin:var(--sp-1) 0 0;max-width:60ch}
+.check-result + .split .price-tile{padding:var(--sp-3) var(--sp-4)}
+.check-result + .split .price-tile h3{margin:0;font-size:var(--fs-sm);font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.check-result + .split .price-tile .big{margin:var(--sp-1) 0 var(--sp-2)}
+.check-result + .split + form > h3{margin:var(--sp-3) 0 0;font-size:var(--fs-xl)}
+.check-result + .split + form > .check-who{margin:calc(var(--sp-1) * -1) 0 0}
+.check-result + .split + form > .fine{line-height:1.5;margin:0}
