@@ -1073,8 +1073,17 @@
     const read = () => { const o = {}; box.querySelectorAll("select,input[type=number],input[name=why]").forEach((i) => { if (i.value.trim()) o[i.name] = i.value.trim().slice(0, 160); }); const f = [...box.querySelectorAll("input[name=feat]:checked")].map((i) => i.value); if (f.length) o.features = f; return Object.keys(o).length ? o : null; };
     return { box, read };
   }
+  const GRADE_TOWN_ALIAS = [["kidder", "lake-harmony"], ["big boulder", "lake-harmony"], ["split rock", "lake-harmony"], ["camelback", "tannersville"], ["penn forest", "jim-thorpe"]];
+  // Town slug for a graded listing: the page's own town name first, then the title. Empty when it is not one of our Poconos towns.
+  function gradeTown(f) { for (const hay of [f.town, f.title]) { const h = String(hay || "").toLowerCase(); if (!h) continue; const t = HM.TOWNS.find((x) => h.includes(x.name.toLowerCase())); if (t) return t.slug; const al = GRADE_TOWN_ALIAS.find(([k]) => h.includes(k)); if (al) return al[1]; } return ""; }
+  async function callGrade(body) {
+    const cfg = window.SH_CONFIG || {}, ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
+    try { const r = await fetch(`${cfg.supabaseUrl}/functions/v1/grade-listing`, { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` }, body: JSON.stringify(body) }); const d = await r.json().catch(() => ({})); return { http: r.status, ...d }; }
+    catch (e) { return { status: "error", error: "We could not reach the grader. Check your connection, or use your town and bedrooms below." }; }
+    finally { clearTimeout(to); }
+  }
   function viewCheck() {
-    setMeta("Free listing check · what a Poconos co-host costs · Pairhost", "Pick your town and bedrooms to see a yearly revenue estimate, what a co-host costs and what you would keep. Free, no account.", "/check");
+    setMeta("Grade your Airbnb or Vrbo listing, free · Pairhost", "Paste your public Airbnb or Vrbo link and get a report card in seconds: title, photos, reviews, amenities and booking terms, with the top fixes and what a Poconos co-host would cost. Free, no account.", "/check");
     funnel("check_view");
     const qs = new URLSearchParams(location.search);
     const ts = townSelect("town", qs.get("town") || CALC.town || "", { any: "Choose a town", required: true });
@@ -1083,10 +1092,8 @@
     const out = el("div", { "aria-live": "polite" });
     const form = el("form", { class: "form", novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!ts.value) return toast("Choose a town", "err"); if (beds.value === "") return toast("Enter the bedrooms", "err"); run(); } },
       el("div", { class: "two" }, field("Town", ts), field("Bedrooms", beds)), el("details", { class: "opt" }, el("summary", {}, "Add your Airbnb link (optional)"), field("Listing link", link, "We only keep it to help co-hosts quote you.")), el("button", { class: "btn primary lg", type: "submit" }, "Show my estimate"), el("p", { class: "fine", style: "text-align:center;margin:0" }, "Takes a minute. Free, no account, no address."));
-    const run = async () => {
-      if (!S.loaded) await loadData();
-      const slug = ts.value, n = Math.max(0, +beds.value || 0), t = HM.townBySlug(slug); CALC = { town: slug, beds: n };
-      funnel("check_run", { town: slug, beds: n }); try { history.replaceState(null, "", `/check?town=${encodeURIComponent(slug)}&beds=${n}`); } catch (e) {}
+    const costView = (slug, n, linkVal) => {
+      const t = HM.townBySlug(slug);
       const f = calcFees(slug, n), rev = checkRevenue(slug, n), name = t ? t.name : slug;
       const fine = (s) => el("p", { class: "fine", style: "text-align:left;margin:6px 0 0" }, s);
       let noRev = ""; const tiles = el("div", { class: "split", style: "grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:0 0 8px" });
@@ -1105,16 +1112,75 @@
       const c = el("input", { name: "contact", required: true, autocomplete: "tel", inputmode: "text", placeholder: "Mobile phone or email", "aria-label": "Mobile phone or email" });
       const lc = leadCardFields();
       const btn = el("button", { class: "btn primary lg", type: "submit" }, "Send me two local co-host quotes");
-      const q = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); btn.disabled = true; try { await sendQuoteRequest({ town: slug, beds: n, link: link.value.trim(), contact: c.value, card: lc.read() }, "check"); funnel("check_contact"); q.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
+      const q = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); btn.disabled = true; try { await sendQuoteRequest({ town: slug, beds: n, link: linkVal, contact: c.value, card: lc.read() }, "check"); funnel("check_contact"); q.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
         el("h3", {}, "Get two local quotes, free"), f.matches.length ? el("p", { class: "check-who" }, "Co-hosts who serve this area: ", ...f.matches.flatMap((m, i) => [i ? ", " : "", el("a", { href: `/cohost/${m.slug}` }, m.business_name)])) : null, c, lc.box, btn, el("p", { class: "fine", style: "text-align:left" }, "Free. No account yet. We use this only to send your quotes. ", el("a", { href: "/privacy", style: "text-decoration:underline" }, "Privacy")));
       const keep = f.pctRange && rev ? rg(money(rev.low * (1 - f.pctRange.high / 100)), money(rev.high * (1 - f.pctRange.low / 100)), " to ") : null;
-      out.replaceChildren(el("div", { class: "check-result" }, el("p", { class: "eyebrow" }, `${n} BR in ${name}`), keep ? el("h2", {}, "You would keep about ", el("span", {}, keep), " a year") : el("h2", {}, f.pctRange ? "Co-hosts near " + name + " charge about " : "Here is what co-hosting costs in ", f.pctRange ? el("span", {}, f.pctRange.low === f.pctRange.high ? f.pctRange.low + "%" : f.pctRange.low + "% to " + f.pctRange.high + "%") : name), el("p", { class: "hint", style: "margin:6px 0 0" }, "Figures come from Pairhost's own data. An estimate, not a guarantee."), noRev ? el("p", { class: "hint", style: "margin:4px 0 0" }, noRev) : null), tiles, q);
+      return el("div", {}, el("div", { class: "check-result" }, el("p", { class: "eyebrow" }, `${n} BR in ${name}`), keep ? el("h2", {}, "You would keep about ", el("span", {}, keep), " a year") : el("h2", {}, f.pctRange ? "Co-hosts near " + name + " charge about " : "Here is what co-hosting costs in ", f.pctRange ? el("span", {}, f.pctRange.low === f.pctRange.high ? f.pctRange.low + "%" : f.pctRange.low + "% to " + f.pctRange.high + "%") : name), el("p", { class: "hint", style: "margin:6px 0 0" }, "Figures come from Pairhost's own data. An estimate, not a guarantee."), noRev ? el("p", { class: "hint", style: "margin:4px 0 0" }, noRev) : null), tiles, q);
+    };
+
+    // ---- Listing grader: paste a public Airbnb or Vrbo link (edge function grade-listing). Town and bedrooms below are the fallback. ----
+    const gl = el("input", { type: "url", name: "listing", placeholder: "https://www.airbnb.com/rooms/…", inputmode: "url", autocomplete: "off", "aria-label": "Airbnb or Vrbo listing link" });
+    const gout = el("div", { "aria-live": "polite", class: "grade-out" });
+    const gbtn = el("button", { class: "btn primary lg", type: "submit" }, "Grade my listing");
+    const PLAT = { airbnb: "Airbnb", vrbo: "Vrbo" };
+    const gradeCard = (p, f) => el("div", { class: "grade-card" + (p.score == null ? " unread" : "") },
+      el("div", { class: "grade-card-hd" }, el("h3", {}, p.label), p.score == null ? el("span", { class: "grade-chip na" }, "Could not read") : el("span", { class: "grade-chip g-" + p.grade }, p.grade, el("small", {}, ` ${p.score}/100`))),
+      p.facts.length ? el("ul", { class: "grade-facts" }, p.facts.map((x) => el("li", {}, x))) : null,
+      p.unread.length ? el("p", { class: "fine grade-unread" }, "Could not read: " + p.unread.join(", ") + (p.score == null ? ". Not scored, not guessed." : ".")) : null,
+      p.key === "reviews" && f.rating != null && f.rating < 4.8 ? el("p", { class: "grade-flag" }, "Flagged: rating under 4.8") : null,
+      el("p", { class: "grade-fix" }, el("b", {}, "Fix: "), p.fix));
+    const showGrade = async (r) => {
+      const f = r.facts, g = r.grade, plat = PLAT[r.platform] || "Listing";
+      setMeta(g.grade ? `${g.grade} for ${f.title || "your listing"} · Pairhost listing check` : "Listing check · Pairhost", g.overall != null ? `Overall ${g.overall} out of 100 on ${g.scored_parts} of 5 parts: title, photos, reviews, amenities, booking terms. Free listing check by Pairhost.` : "Free listing check by Pairhost.", "/check");
+      try { history.replaceState(null, "", `/check?l=${encodeURIComponent(r.listing_id)}`); } catch (e) {}
+      const bits = [plat, f.town, f.bedrooms != null ? (f.bedrooms === 0 ? "studio" : `${f.bedrooms} bedroom${f.bedrooms === 1 ? "" : "s"}`) : null, f.sleeps ? `sleeps ${f.sleeps}` : null].filter(Boolean).join(" · ");
+      const hero = el("div", { class: "grade-hero" }, el("div", { class: "grade-big g-" + (g.grade || "na"), "aria-label": g.grade ? `Overall grade ${g.grade}` : "Not graded" }, g.grade || "?"),
+        el("div", {}, el("p", { class: "eyebrow" }, "Your listing report card"), el("h2", {}, f.title || "Your listing"), el("p", { class: "hint", style: "margin:4px 0 0" }, bits),
+          el("p", { class: "hint", style: "margin:2px 0 0" }, g.overall != null ? `${g.overall} out of 100, scored on ${g.scored_parts} of 5 parts.${g.scored_parts < 5 ? " The rest could not be read from the public page, so they are not scored." : ""}` : "We could not read enough of the public page to score it.")));
+      const cards = el("div", { class: "grade-cards" }, g.parts.map((p) => gradeCard(p, f)));
+      const fixes = el("div", { class: "grade-fixes" }, el("h3", {}, "Your top fixes"), el("ol", {}, g.fixes.map((x) => el("li", {}, x))));
+      const ai = r.ai_fixes && r.ai_fixes.length ? el("div", { class: "grade-fixes" }, el("h3", {}, "Title and description ideas"), el("p", { class: "fine", style: "margin:0 0 6px" }, "Written by AI from the facts above, not from your whole page."), el("ol", {}, r.ai_fixes.map((x) => el("li", {}, x)))) : null;
+      const shareUrl = `${location.origin}/check?l=${encodeURIComponent(r.listing_id)}`;
+      const share = el("button", { class: "btn", type: "button", onclick: async () => { funnel("grade_share", { platform: r.platform }); try { if (navigator.share) await navigator.share({ title: `${g.grade || ""} for ${f.title || "my listing"} · Pairhost listing check`, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast("Link copied"); } } catch (e) { /* share sheet closed */ } } }, "Share this report");
+      const again = el("button", { class: "btn", type: "button", onclick: () => { gl.value = ""; gout.replaceChildren(); try { history.replaceState(null, "", "/check"); } catch (e) {} gl.focus(); } }, "Check another listing");
+      const costHost = el("div", { class: "grade-cost" });
+      const when = r.fetched_at ? new Date(r.fetched_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+      gout.replaceChildren(hero, cards, fixes, ai, el("div", { class: "grade-actions" }, share, again), el("p", { class: "fine", style: "text-align:left" }, `Read from the public ${plat} page${when ? " on " + when : ""}. A rule-based check, not a guarantee of bookings. Pairhost is not affiliated with Airbnb or Vrbo.`), el("h2", { class: "grade-cost-h" }, "What a co-host would cost for this home"), costHost);
+      if (!S.loaded) await loadData();
+      const slug = gradeTown(f), n = f.bedrooms;
+      const showCost = (sl, nn) => { CALC = { town: sl, beds: nn }; costHost.replaceChildren(costView(sl, nn, r.url)); };
+      if (slug && n != null) showCost(slug, n);
+      else {
+        const ts2 = townSelect("town", slug, { any: "Choose a town", required: true }), b2 = el("input", { type: "number", min: 0, max: 20, inputmode: "numeric", value: n != null ? n : "", placeholder: "3", "aria-label": "Bedrooms" });
+        costHost.replaceChildren(el("form", { class: "form", novalidate: true, onsubmit: (e) => { e.preventDefault(); if (!ts2.value) return toast("Choose a town", "err"); if (b2.value === "") return toast("Enter the bedrooms", "err"); showCost(ts2.value, Math.max(0, +b2.value || 0)); } },
+          el("p", { class: "hint", style: "margin:0" }, `We could not match ${f.town ? `"${f.town}"` : "the town"}${n == null ? " or the bedrooms" : ""} to a Poconos town. Confirm them to see the co-host cost.`), el("div", { class: "two" }, field("Town", ts2), field("Bedrooms", b2)), el("button", { class: "btn primary lg", type: "submit" }, "Show the co-host cost")));
+      }
+    };
+    const runGrade = async (body) => {
+      gbtn.disabled = true; funnel("grade_run");
+      gout.replaceChildren(el("p", { class: "hint grade-wait" }, "Reading your public listing page. This takes a few seconds."));
+      const res = await callGrade(body);
+      gbtn.disabled = false;
+      if (res.status === "ok" && res.result) { funnel("grade_ok", { platform: res.result.platform }); try { await showGrade(res.result); } catch (e) { gout.replaceChildren(el("p", { class: "hint" }, "We could not show that report. Use your town and bedrooms below.")); } return; }
+      funnel("grade_fail", { reason: String(res.status || "error").slice(0, 20) });
+      gout.replaceChildren(el("div", { class: "note grade-fail" }, el("p", { style: "margin:0 0 6px" }, res.error || "We could not read that listing."), el("a", { href: "#check-fallback", style: "text-decoration:underline", onclick: (e) => { e.preventDefault(); document.getElementById("check-fallback")?.scrollIntoView({ behavior: "smooth" }); } }, "Use your town and bedrooms instead")));
+    };
+    const gform = el("form", { class: "form grade-form", novalidate: true, onsubmit: (e) => { e.preventDefault(); const v = gl.value.trim(); if (!v) return toast("Paste your Airbnb or Vrbo link", "err"); runGrade({ url: v }); } },
+      field("Your Airbnb or Vrbo link", gl, "Public listing page only. No login, nothing stored about you."), gbtn);
+    const shared = !!qs.get("l"); // a shared report address: the report comes first, the form below grades another listing
+    if (shared) { let tries = 0; const go = () => { if (gout.isConnected) runGrade({ l: qs.get("l") }); else if (++tries < 30) setTimeout(go, 100); }; go(); }
+    const run = async () => {
+      if (!S.loaded) await loadData();
+      const slug = ts.value, n = Math.max(0, +beds.value || 0); CALC = { town: slug, beds: n };
+      funnel("check_run", { town: slug, beds: n }); try { history.replaceState(null, "", `/check?town=${encodeURIComponent(slug)}&beds=${n}`); } catch (e) {}
+      out.replaceChildren(costView(slug, n, link.value.trim()));
       out.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     if (qs.get("town") && qs.get("beds") !== null && qs.get("beds") !== "" && HM.townBySlug(qs.get("town"))) { let tries = 0; const go = () => {  if (out.isConnected) run(); else if (++tries < 30) setTimeout(go, 100); }; if (S.loaded) go(); else loadData().then(go); }
-    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd check-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "What would a co-host cost for your home?"), el("p", {}, "Pick your town and bedrooms. See a yearly revenue estimate, the co-host fee and what you keep."))),
-      el("ol", { class: "check-steps" }, el("li", {}, el("b", {}, "1"), "Town and bedrooms"), el("li", {}, el("b", {}, "2"), "Your estimate"), el("li", {}, el("b", {}, "3"), "Two local quotes, if you want them")),
-      form, out, el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));
+    return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd check-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "How good is your listing? Get your grade."), el("p", {}, "Paste your public Airbnb or Vrbo link. See a report card in seconds, the top fixes, and what a Poconos co-host would cost."))),
+      shared ? null : el("ol", { class: "check-steps" }, el("li", {}, el("b", {}, "1"), "Paste your link"), el("li", {}, el("b", {}, "2"), "Your grade and fixes"), el("li", {}, el("b", {}, "3"), "Two local quotes, if you want them")),
+      ...(shared ? [gout, el("h2", { class: "grade-cost-h", style: "font-size:18px" }, "Grade another listing"), gform] : [gform, gout]), el("div", { class: "check-fallback", id: "check-fallback" }, el("h2", {}, "No link, or it would not read?"), el("p", { class: "hint", style: "margin:0 0 10px" }, "Pick your town and bedrooms for a yearly revenue estimate, the co-host fee and what you keep."), form, out),
+      el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));
   }
   // Co-hosts outside the Poconos (the Discovered In Travels audience): leave a town and a listing count, get told when owners ask there.
   function viewOwnerLeads() {

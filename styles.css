@@ -1008,6 +1008,34 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
 @media (max-width: 600px) { .price-owner .btn { width: 100%; justify-content: center; } }
 .mk .eyebrow{text-transform:none;letter-spacing:.4px;font-size:15px;margin:0 0 8px}
 .mk-cta{display:block}.help-jump{margin:4px 0 8px}.help-jump .sx-chip{padding:6px 14px}
+/* Listing grader on /check (function grade-listing). Light and airy: one large letter, five quiet cards. */
+.grade-form { margin-bottom: 8px; } .grade-form .btn { width: 100%; justify-content: center; }
+.grade-out { margin: 8px 0 0; } .grade-wait { text-align: center; padding: 18px 0; }
+.grade-hero { display: flex; gap: 20px; align-items: center; margin: 20px 0 16px; }
+.grade-hero h2 { font-size: 22px; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+.grade-hero .eyebrow { margin: 0 0 4px; text-transform: none; letter-spacing: .4px; font-size: 14px; }
+.grade-big { flex: none; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; font: 700 60px/1 var(--head); color: var(--brand); background: var(--blush); border: 2px solid var(--line-brand); }
+.grade-big.g-A, .grade-chip.g-A { color: var(--ok); background: var(--ok-bg); border-color: #BFE0CF; }
+.grade-big.g-B, .grade-chip.g-B { color: var(--ok); background: var(--ok-bg); border-color: #BFE0CF; }
+.grade-big.g-D, .grade-big.g-F, .grade-chip.g-D, .grade-chip.g-F { color: var(--warn); background: var(--warn-bg); border-color: #F0D2B5; }
+.grade-big.g-na { color: var(--ink-2); background: var(--chip); border-color: var(--line); }
+.grade-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.grade-card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; background: var(--surface); }
+.grade-card.unread { background: #fff; border-style: dashed; }
+.grade-card-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.grade-card h3 { margin: 0; font-size: 16px; }
+.grade-chip { display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 10px; border-radius: 999px; font: 700 15px/1.4 var(--head); color: var(--brand-deep); background: var(--blush); border: 1px solid var(--line-brand); white-space: nowrap; }
+.grade-chip small { font: 400 12px var(--head); color: var(--ink-2); }
+.grade-chip.na { font: 600 12px var(--head); color: var(--ink-2); background: var(--chip); border-color: var(--line); }
+.grade-facts { margin: 0 0 6px; padding-left: 18px; font-size: 14px; color: var(--ink-body); } .grade-facts li { margin-bottom: 2px; }
+.grade-unread { text-align: left; margin: 4px 0; } .grade-flag { margin: 4px 0; font-size: 13px; font-weight: 600; color: var(--warn); }
+.grade-fix { margin: 8px 0 0; font-size: 14px; color: var(--ink-body); line-height: 1.5; }
+.grade-fixes { border: 1px solid var(--line-brand); background: var(--blush); border-radius: var(--r-lg); padding: 14px 18px; margin: 0 0 12px; }
+.grade-fixes h3 { margin: 0 0 6px; font-size: 17px; } .grade-fixes ol { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; } .grade-fixes li { margin-bottom: 6px; }
+.grade-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.grade-cost-h { font-size: 22px; margin: 28px 0 0; } .grade-fail a { font-weight: 600; }
+.check-fallback { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); } .check-fallback h2 { font-size: 20px; margin: 0 0 4px; }
+@media (max-width: 640px) { .grade-hero { flex-direction: column; align-items: flex-start; gap: 12px; } .grade-big { width: 84px; height: 84px; font-size: 48px; } .grade-cards { grid-template-columns: 1fr; } .grade-actions .btn { flex: 1 1 100%; justify-content: center; } }
 
 /* Design system v1 (Q): one type scale, one motion rule, AA text on the accent. */
 :root { --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px; --fs-3xl: clamp(30px, 4.6vw, 50px);
