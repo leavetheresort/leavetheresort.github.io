@@ -63,7 +63,7 @@
   function funnel(name, props) { if (FUN.path !== curPath()) { FUN.path = curPath(); FUN.seen.clear(); } if (FUN.seen.has(name)) return; FUN.seen.add(name); track(name, props); }
   // Anonymous visitor id: random, kept in this browser only, never tied to a name or account. It lets the funnel count people once instead of page loads.
   // ?team=1 marks this browser as ours (the report leaves it out); ?team=0 clears the mark.
-  const VISITOR = (() => { try { const q = new URLSearchParams(location.search).get("team"); if (q === "1") localStorage.setItem("sh_team", "1"); else if (q === "0") localStorage.removeItem("sh_team");
+  const VISITOR = (() => { try { const q = new URLSearchParams(location.search).get("team"); if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) localStorage.setItem("sh_team", "1"); if (q === "1") localStorage.setItem("sh_team", "1"); else if (q === "0") localStorage.removeItem("sh_team");
     let v = localStorage.getItem("sh_vid"); if (!/^[0-9a-f]{24}$/.test(v || "")) { v = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("sh_vid", v); }
     return { id: v, team: localStorage.getItem("sh_team") === "1" }; } catch (_) { return { id: null, team: false }; } })();
   // First-touch source (utm_source) so outreach links show up by channel in the Monday report.
