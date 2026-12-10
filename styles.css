@@ -1261,3 +1261,10 @@ img { max-width: 100%; height: auto; }
 /* Q: quiet back control in the owner quote form is a button, so it needs the same reset as the town-page link */
 button.town-quiet{background:none;border:0;border-radius:0;cursor:pointer;font:inherit;font-size:var(--fs-sm,14px);color:var(--muted,#5F4A53);min-height:44px;text-decoration:underline}
 button.town-quiet:hover{color:var(--ink,#1A1016)}
+
+/* Footer pass (Dec 10): logo aligned to the text edge, towns row for internal links. */
+footer .ft-brand .logo { padding: 0; min-height: 0; display: inline-flex; }
+footer .ft-towns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+footer .ft-towns h4 { margin: 0; flex: 0 0 100%; font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+footer .ft-towns a { display: inline-block; padding: 6px 0; font-size: 14px; }
+@media (max-width: 640px) { footer .ft-towns a { padding: 10px 0; min-height: 40px; box-sizing: border-box; } }
