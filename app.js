@@ -2251,8 +2251,33 @@
         rows.length ? el("div", { class: "posts" }, rows.map((m) => el("div", { class: "post" }, el("div", { class: "top" }, el("h3", {}, m.market === "poconos" ? "Poconos (live)" : (m.town || m.market)), el("span", { class: "st live" }, `${m.grades} checks · ${m.waitlist} waitlist`))))) : el("p", { class: "hint" }, "No checks yet.")); });
     return host;
   }
+  // Z7: one screen for Cathleen's day at the top of /admin. Each row has its one button: credits decide inline, the rest jump to the item below.
+  function adminDaySection(pending, claims) {
+    const host = el("div", { class: "dash-sec day", id: "admin-day" });
+    const go = (id) => () => { const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const grp = (title, n, rows, empty) => el("div", { class: "day-grp" }, el("div", { class: "day-hd" }, el("b", {}, title), el("span", { class: "chip" + (n ? " warn" : "") }, String(n))), n ? rows : el("p", { class: "fine", style: "text-align:left;margin:4px 0 0" }, empty));
+    const row = (text, btn) => el("div", { class: "day-row" }, el("span", {}, text), btn);
+    const draw = (all, revs) => {
+      const rows = (all || []).filter((r) => cfg.staging || !r.is_test), day = 864e5;
+      const noTaker = rows.filter((r) => (r.state === "new" || r.state === "offered") && Date.now() - new Date(r.created_at) > day);
+      const qs = rows.flatMap((r) => (r.offers || []).filter((o) => o.question && !o.answer && (o.status === "offered" || o.status === "accepted")).map((o) => [r, o]));
+      const cr = rows.flatMap((r) => (r.credits || []).filter((c) => c.status === "requested").map((c) => [r, c]));
+      const town = (r) => `${r.town_slug ? HM.townName(r.town_slug) : "Town not given"}${r.bedrooms != null ? `, ${r.bedrooms} BR` : ""}`;
+      const decide = async (id, ok) => { const { error } = await sb.rpc("admin_decide_credit", { p_credit_id: id, p_approve: ok }); if (error) return toast(error.message, "err"); toast(ok ? "Credited" : "Declined"); load(); };
+      host.replaceChildren(el("div", { class: "results-hd" }, el("h2", {}, "Your day")),
+        grp("Co-host approvals waiting", (pending || []).length, (pending || []).map((c) => row(`${c.business_name}, waiting ${ago(c.created_at).replace(" ago", "")}`, el("button", { class: "btn primary", onclick: go("admin-approvals") }, "Review"))), "Nobody waiting."),
+        grp("Leads with no taker after 24 h", noTaker.length, noTaker.map((r) => row(`${town(r)}, ${ago(r.created_at)}, ${r.state}`, el("button", { class: "btn primary", onclick: go("admin-leads") }, "Open lead"))), "Every lead under a day old or taken."),
+        grp("Questions unanswered", qs.length, qs.map(([r, o]) => row(`${o.business_name} asked about ${town(r)}: ${o.question}`, el("button", { class: "btn primary", onclick: go("admin-leads") }, "Answer"))), "No owner questions waiting."),
+        grp("Credit requests", cr.length, cr.map(([r, c]) => row(`${town(r)}: ${String(c.reason || "").replace(/_/g, " ")}${c.note ? ", " + c.note : ""}`, el("span", { class: "day-btns" }, el("button", { class: "btn", onclick: () => decide(c.id, false) }, "Decline"), el("button", { class: "btn primary", onclick: () => decide(c.id, true) }, "Credit")))), "No credit requests."),
+        grp("Reviews and claims", (revs || []).length + (claims || []).length, [...(revs || []).map((r) => row(`${r.business_name}: ${r.rating} stars, outside review`, el("button", { class: "btn primary", onclick: go("admin-reviews") }, "Open"))), ...(claims || []).map((cl) => row(`Claim: ${cl.listings?.title || "Listing"}`, el("button", { class: "btn primary", onclick: go("admin-claims") }, "Open")))], "Nothing to approve."));
+    };
+    let revsCache = [];
+    const load = () => Promise.all([sb.rpc("admin_leads"), sb.rpc("admin_pending_reviews")]).then(([{ data, error }, { data: rv }]) => { if (error) return host.replaceChildren(el("div", { class: "note" }, "Could not load your day: " + error.message)); revsCache = rv || []; draw(data || [], revsCache); });
+    load();
+    return host;
+  }
   function adminLeadsSection() {
-    const host = el("div", { class: "dash-sec" });
+    const host = el("div", { class: "dash-sec", id: "admin-leads" });
     const draw = (all) => {
       const rows = all.filter((r) => cfg.staging || !r.is_test);
       const cnt = (st) => rows.filter((r) => r.state === st).length;
@@ -2706,6 +2731,7 @@
       sb.from("waitlist").select("*").order("created_at", { ascending: false }).limit(50),
       sb.from("events").select("name, created_at").order("created_at", { ascending: false }).limit(200)]);
     if (stats) main.append(el("div", { class: "stats-grid" }, Object.entries(stats).map(([k, v]) => el("div", { class: "stat" }, el("b", {}, v), el("span", {}, k.replace(/_/g, " "))))));
+    main.append(adminDaySection(pending, claims));
     main.append(needsPitchesSection());
     main.append(adminLeadsSection());
     main.append(adminMarketsSection());
@@ -2714,7 +2740,7 @@
     main.append(contactsSection());
     const act = async (fn, msg) => { const { error } = await fn(); if (error) return toast(error.message, "err"); toast(msg); await loadData(); rerender(); };
     const checklist = el("details", { class: "more", style: "margin-bottom:14px" }, el("summary", {}, "Checklist: the two-minute version"), el("ol", { style: "margin:10px 0 0;padding-left:20px;font-size:14px;color:#444" }, APPROVAL_STEPS.map((t) => el("li", { style: "margin-bottom:6px" }, t))), el("p", { class: "fine", style: "text-align:left;margin-top:8px" }, "Full version, disqualifiers and the six paste-ready messages: docs/trust/approval-checklist.md."));
-    main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, `Co-hosts awaiting review (${(pending || []).length})`)), checklist,
+    main.append(el("div", { class: "dash-sec", id: "admin-approvals" }, el("div", { class: "results-hd" }, el("h2", {}, `Co-hosts awaiting review (${(pending || []).length})`)), checklist,
       (pending || []).length ? el("div", { class: "posts" }, pending.map((c) => el("div", { class: "post" }, el("div", { class: "top" }, el("h3", {}, el("a", { href: `/cohost/${c.slug}` }, c.business_name)), el("span", { class: "m" }, ago(c.created_at))), el("div", { class: "m" }, `${c.display_name} · ${T.businessType[c.business_type]} · ${expLine(c)} · ${(c.towns || []).map(HM.townName).join(", ")}`), el("p", {}, headlineOf(c)), !c.bio ? el("div", { class: "note", style: "font-size:13px" }, el("b", {}, "Short profile. "), "This co-host used the three-form start, so bio, how I work, years and ratings are blank by design. Open the one listing link below, check it, then approve. They add the rest from their dashboard.") : null,
         (c.portfolio || []).length ? el("div", { class: "m" }, "Portfolio: ", c.portfolio.map((p, i) => [i ? ", " : "", p.url ? el("a", { href: p.url, target: "_blank", rel: "noopener", style: "text-decoration:underline" }, p.title) : p.title, p.rating ? ` (${(+p.rating).toFixed(2)} · ${p.review_count || "?"} reviews, reported)` : "", p.checked ? (p.checked.rating != null ? el("span", { style: `font-weight:600;color:${p.rating && Math.abs(+p.rating - +p.checked.rating) > 0.1 ? "#b45309" : "#0b5f59"}` }, ` → page shows ${(+p.checked.rating).toFixed(2)} · ${p.checked.review_count ?? "?"} reviews, checked ${ago(p.checked.at)}`) : el("span", { style: "color:#6a6a6a" }, ` → not readable (${p.checked.note || "no rating"}), keep "reported"`)) : null]), el("button", { class: "btn", style: "margin-left:8px;padding:2px 8px;font-size:12px", onclick: async (e) => { e.target.disabled = true; e.target.textContent = "Checking…"; const { data, error } = await sb.functions.invoke("check-portfolio", { body: { profile_id: c.id } }); if (error) { toast(error.message, "err"); e.target.disabled = false; e.target.textContent = "Check listings"; return; } const got = (data?.results || []).filter((r) => r.rating != null).length; toast(got ? `Read ${got} of ${(data.results || []).length} listing pages` : "The listing pages could not be read; keep the reported numbers"); await loadData(); rerender(); } }, "Check listings")) : el("div", { class: "m", style: "color:#b45309" }, "No portfolio links"),
         el("div", { class: "m" }, `Capacity: ${c.capacity_open ?? "?"} more${c.capacity_when ? " from " + c.capacity_when : ""} · ${c.insured ? "insured" : "not insured"} · ${c.registered_business ? "registered business" : "not registered"} · onboarding ${c.onboarding_fee != null ? money(c.onboarding_fee) : "?"} · ${c.min_term_months ? c.min_term_months + "-mo min" : "no minimum"}`,
@@ -2728,11 +2754,11 @@
         el("div", { class: "ft" }, el("button", { class: "btn", onclick: () => act(() => sb.rpc("admin_set_cohost_status", { p_id: c.id, p_status: "suspended" }), "Rejected") }, "Reject"), el("div", { style: "display:flex;gap:6px" }, el("button", { class: "btn", onclick: () => act(() => sb.rpc("admin_set_cohost_status", { p_id: c.id, p_status: "live", p_verified: false, p_checks: c._chk }), "Live. Owners see: Approved by Cathleen Cataldo · profile reviewed, listing not yet checked") }, "Approve"), el("button", { class: "btn primary", onclick: () => { if (!c._chk.listing) return toast("Verify means you checked a live listing. Tick \"Live listing reviewed\" first.", "err"); act(() => sb.rpc("admin_set_cohost_status", { p_id: c.id, p_status: "live", p_verified: true, p_checks: c._chk }), "Live, checked. Owners see what you ticked."); } }, "Approve + verify")))))) : el("div", { class: "tile" }, el("p", {}, "Nothing waiting."))));
     { const { data: ar } = await sb.from("profiles").select("id").eq("is_admin", true); ADMIN_IDS = new Set((ar || []).map((x) => x.id)); }
     const { data: pendRev } = await sb.rpc("admin_pending_reviews");
-    main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, `Reviews awaiting approval (${(pendRev || []).length})`)),
+    main.append(el("div", { class: "dash-sec", id: "admin-reviews" }, el("div", { class: "results-hd" }, el("h2", {}, `Reviews awaiting approval (${(pendRev || []).length})`)),
       (pendRev || []).length ? el("div", { class: "posts" }, pendRev.map((r) => el("div", { class: "post" }, el("div", { class: "top" }, el("h3", {}, el("a", { href: `/cohost/${r.slug}` }, r.business_name)), el("span", { class: "chip" }, "★".repeat(r.rating))),
         el("p", { style: "margin:0 0 6px" }, r.body), el("div", { class: "m" }, `${r.owner_name} · property town: ${HM.townName(r.property_town)}${r.months_together ? ` · ${r.months_together} months together` : ""} · outside Pairhost`),
         el("div", { class: "ft" }, el("button", { class: "btn", onclick: () => act(() => sb.rpc("admin_decide_review", { p_review_id: r.id, p_approve: false }), "Review rejected") }, "Reject"), el("button", { class: "btn primary", onclick: () => act(() => sb.rpc("admin_decide_review", { p_review_id: r.id, p_approve: true }), "Review approved") }, "Approve"))))) : el("p", { class: "empty", style: "padding:16px 0" }, "No outside reviews waiting.")));
-    main.append(el("div", { class: "dash-sec" }, el("div", { class: "results-hd" }, el("h2", {}, `Ownership claims (${(claims || []).length})`)),
+    main.append(el("div", { class: "dash-sec", id: "admin-claims" }, el("div", { class: "results-hd" }, el("h2", {}, `Ownership claims (${(claims || []).length})`)),
       (claims || []).length ? el("div", { class: "posts" }, claims.map((cl) => el("div", { class: "post" }, el("div", { class: "top" }, el("h3", {}, cl.listings?.title || "Listing"), el("span", { class: "m" }, ago(cl.created_at))), el("div", { class: "m" }, "Code ", el("span", { class: "code inline" }, cl.code), cl.listings?.url ? [" · ", el("a", { href: cl.listings.url, target: "_blank", rel: "noopener", style: "text-decoration:underline" }, "open listing")] : " · no URL"), el("div", { class: "ft" }, el("button", { class: "btn", onclick: () => act(() => sb.rpc("admin_verify_claim", { p_claim_id: cl.id, p_ok: false }), "Rejected") }, "Reject"), el("button", { class: "btn primary", onclick: () => act(() => sb.rpc("admin_verify_claim", { p_claim_id: cl.id, p_ok: true }), "Verified") }, "Verify manually"))))) : el("div", { class: "tile" }, el("p", {}, "No pending claims."))));
     // Recently sold, entered by hand (migration 0016, docs/10_recently_sold.md): record a sale seen in a public record. No names, no address.
     const { data: salesRows } = await sb.from("property_sales").select("id, listing_id, sold_at, price, source, match_status, claim_action, created_at").order("created_at", { ascending: false }).limit(20);
