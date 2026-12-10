@@ -1401,3 +1401,7 @@ table.sweep th{font-weight:600;font-size:.9em}
 .grid + .town-sub { margin-top: var(--sp-5); }
 /* Help: the closing card ends the page, so the board keeps one 40 px step above the footer instead of 80 px + margin */
 .board:has(> .tile:last-child) { padding-bottom: var(--sp-5); }
+/* Calculator: the closing quote card follows the co-host grid directly, so the grid drops its 72 px tail and the page ends one 40 px step above the footer */
+.grid:has(+ .tile) { padding-bottom: 0; }
+.board:has(.grid + .tile:last-child) { padding-bottom: var(--sp-5); }
+.board:has(.calc-bar) { padding-bottom: var(--sp-5); }
