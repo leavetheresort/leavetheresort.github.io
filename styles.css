@@ -1395,5 +1395,6 @@ table.sweep th{font-weight:600;font-size:.9em}
 .faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
 
 /* Grid directly followed by a sub-heading: drop the grid's bottom padding so the gap is one step, not 72px + 40px */
-.grid:has(+ .town-sub) { padding-bottom: 0; }
+.grid:has(+ .town-sub), .grid:has(+ .pf-proj-cta) { padding-bottom: 0; }
+.pf-proj-cta { margin-bottom: var(--sp-4); }
 .grid + .town-sub { margin-top: var(--sp-5); }
