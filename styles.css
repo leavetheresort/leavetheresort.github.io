@@ -1378,3 +1378,8 @@ table.sweep th{font-weight:600;font-size:.9em}
 .tile.strength li > :nth-child(3) { flex-basis: 100%; padding-left: 26px; margin-top: -4px; }
 
 .town-chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line,#e6d9dd);background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}.town-chip:active,.town-chip:hover{border-color:#a43f5e;color:#a43f5e}
+/* Q: owner card on pricing matches the tile rhythm (Dec 10) */
+.price-doc .price-owner{padding:var(--sp-4);gap:var(--sp-3);margin:var(--sp-2) 0 var(--sp-5)}
+.price-doc .price-owner h3{margin:0 0 var(--sp-1);font-size:var(--fs-md)}
+.price-doc .price-owner > div{margin:0;padding:0}
+.price-doc .price-owner p{line-height:1.5}
