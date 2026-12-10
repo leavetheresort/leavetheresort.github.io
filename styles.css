@@ -836,7 +836,10 @@ body.sx-lock { overflow: hidden; }
 .mk-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; }
 .mk-picks > span { margin-right: 4px; }
 @media (max-width: 760px) { .mk-stats.two { grid-template-columns: 1fr; } }
-.market-page .mk { padding-top: 40px; min-height: 60vh; }
+.market-page .mk { padding-top: 40px; min-height: 40vh; }
+.mk-cta { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.mk-cta p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.market-page .mk .eyebrow { display: block; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
 .market-page .mk h1 { font-size: clamp(26px, 3.2vw, 34px); margin: 0; }
 @media (min-width: 901px) and (max-width: 1200px) {
   .logo .tagline { display: none; }

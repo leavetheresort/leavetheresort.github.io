@@ -641,11 +641,11 @@
     input.onkeydown = (e) => { if (e.key === "Enter") { const b = list.querySelector(".sx-opt"); if (b) b.click(); } if (e.key === "Escape") list.classList.add("hidden"); };
     const go = el("span", { class: "sx-go sm", "aria-hidden": "true" }); go.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
     return el("section", { class: "wrap mk", id: "market-search" },
-      page ? el("p", { class: "eyebrow" }, "Your place, looked after by someone local.") : null,
+      page ? el("span", { class: "eyebrow" }, "Market data") : null,
       el("div", { class: "results-hd" }, el(page ? "h1" : "h2", {}, page ? "What do co-hosts charge in your town?" : "Look up your market")),
       el("p", { class: "mk-lead" }, page ? "Pick your town or county for real co-host fees, typical revenue, and how many co-hosts and owners are active there." : "Pick a market to see co-host fees for owners and average revenue for co-hosts, plus how many co-hosts serve it and how many owners are looking."),
       el("div", { class: "mk-box" }, el("label", { class: "mk-field" }, go, input), list), out,
-      page ? el("p", { class: "fine mk-cta", style: "text-align:left;margin-top:20px" }, "Want a number for your own home? ", el("a", { href: "/check", style: "text-decoration:underline;font-weight:600" }, "Check my listing, free")) : null);
+      page ? el("div", { class: "mk-cta" }, el("p", {}, "Want a number for your own home?"), el("a", { class: "btn", href: "/check" }, "Check my listing, free")) : null);
   }
 
   // ---------- Views ----------
