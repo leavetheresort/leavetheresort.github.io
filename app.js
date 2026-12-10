@@ -370,7 +370,7 @@
   function resultsSection() {
     const res = applyFilters(S.cohosts.filter((c) => c.status === "live"), F);
     return el("div", { class: "wrap", id: "results" },
-      el("div", { class: "results-hd" }, el("h2", {}, F.towns.length ? `Co-hosts serving ${HM.townName(F.towns[0])}` : F.county ? `Co-hosts in ${F.county} County` : "Co-hosts in the Poconos"), el("span", { class: "count" }, S.loaded ? `${res.length} of ${S.cohosts.length}` : "loading…")),
+      el("div", { class: "results-hd" }, el("h2", {}, F.towns.length ? `Co-hosts serving ${HM.townName(F.towns[0])}` : F.county ? `Co-hosts in ${F.county} County` : "All co-hosts"), el("span", { class: "count" }, S.loaded ? `${res.length} of ${S.cohosts.length}` : "loading…")),
       S.loaded && !S.cohosts.some((c) => !isSeeded(c) && c.status === "live") ? emptyCard("Approved co-hosts are joining now", "Cathleen checks every co-host before they go live. The businesses below are public listings that have not joined yet. Check your home free and get quotes the day the first ones are approved.", ["Check my listing, free", "/check"], ["Join as a co-host", "/join/cohost"]) : null,
       !S.loaded ? skeletonGrid() : res.length ? (() => { const cap = location.pathname === "/" && !filterChips(F).length && !HOME_ALL && res.length > 6; return el("div", {}, el("div", { class: "grid" }, (cap ? res.slice(0, 6) : res).map(cohostCard)), cap ? el("p", { style: "text-align:center;margin:20px 0 0" }, el("button", { class: "btn lg", type: "button", onclick: () => { HOME_ALL = true; softResults(); } }, `Show all ${res.length} co-hosts`)) : null); })() : emptyCard("No co-host matches every filter", "Remove one filter to widen the list, or check your home free and matching co-hosts come to you.", ["Check my listing, free", "/check"]));
   }
@@ -696,7 +696,7 @@
         el("h1", {}, "Co-hosts in the Poconos"),
         el("p", { class: "sub" }, real ? `${real} approved by Cathleen Cataldo, plus local businesses listed from their public pages.` : "Approved co-hosts are joining now. Until they do, these local businesses are listed from their public pages."),
         el("div", { class: "ai-search" }, searchPill(run, input), el("div", { class: "ai-chips", style: "display:contents" }, chipsEl())),
-        el("p", { class: "fine dir-note" }, "Not sure who fits? ", el("a", { href: "/check" }, "See what a co-host costs for your home"), " (free, a minute). Worked with one? ", el("a", { href: "#", onclick: (e) => { e.preventDefault(); reviewPicker(); } }, "Leave a review"))));
+        el("p", { class: "fine dir-note" }, "Not sure who fits? ", el("a", { href: "/check" }, "See what a co-host costs for your home"), ". Worked with one? ", el("a", { href: "#", onclick: (e) => { e.preventDefault(); reviewPicker(); } }, "Leave a review"))));
     } else {
       main.append(heroBand());
       main.append(el("section", { class: "wrap find" }, el("h2", {}, "Or browse co-hosts now"),

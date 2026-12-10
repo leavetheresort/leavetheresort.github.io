@@ -1206,3 +1206,9 @@ img { max-width: 100%; height: auto; }
 .seed-side .stickycard .price, .seed-side .stickycard .fine { text-align: left; }
 .seed-side .stickycard .price + .fine { margin: 2px 0 16px; }
 @media (max-width:760px){ .profile .seed-logo { width: 72px; height: 72px; } }
+/* Q: co-host directory header rhythm */
+.dir-hd h1 { line-height: 1.15; }
+.dir-hd .sub { line-height: 1.5; }
+.dir-hd .dir-note { font-size: var(--fs-sm, 14px); line-height: 1.6; color: var(--ink-2); }
+.dir-hd .eyebrow { line-height: 1.4; }
+.dir-hd .dir-note a { display: inline; min-height: 0; padding: 0; }
