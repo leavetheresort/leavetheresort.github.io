@@ -1200,6 +1200,9 @@ img { max-width: 100%; height: auto; }
   .board-hd > div:last-child { width: 100%; }
   .board-hd > div:last-child .btn { flex: 1 1 0; justify-content: center; text-align: center; white-space: nowrap; padding-left: 12px; padding-right: 12px; }
   .board > .filters .wrap select.fbtn { text-overflow: ellipsis; font-size: 15px; }
+  .board > .filters .wrap { gap: 8px; }
+  .board > .filters .wrap .fbtn { min-height: 42px; padding-top: 8px; padding-bottom: 8px; }
+  .board > .filters { padding-bottom: 8px !important; }
 }
 
 /* Q: seeded profile polish */

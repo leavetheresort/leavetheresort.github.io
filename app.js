@@ -967,7 +967,7 @@
     const ts = townSelect("town", PF.town, { any: "All towns" }); ts.className = "fbtn"; ts.onchange = (e) => { PF.town = e.target.value; rerender(); };
     const mktSel = el("select", { class: "fbtn", "aria-label": "Market", onchange: (e) => { PF.market = e.target.value; PF.town = ""; PF.county = ""; rerender(); } }, el("option", { value: "" }, "All markets"), MARKETS.map((m) => el("option", { value: m.slug, selected: PF.market === m.slug }, m.name)));
     const fewProj = PF.tab === "projects" && projects.length < 6;
-    if (!fewProj) main.append(el("div", { class: "filters pf-filters", style: "position:static;border:0;padding:0 0 16px" }, el("div", { class: "wrap", style: "padding:0" }, mktSel, ts,
+    if (!fewProj) main.append(el("div", { class: "filters pf-filters", style: "position:static;border:0;padding:0 0 16px" }, el("div", { class: "wrap", style: "padding:0" }, MARKETS.length > 1 ? mktSel : null, ts,
       el("select", { class: "fbtn", onchange: (e) => { PF.county = e.target.value; rerender(); } }, el("option", { value: "" }, "All counties"), HM.COUNTIES.map((c) => el("option", { value: c, selected: PF.county === c }, c + " County"))),
       el("select", { class: "fbtn", onchange: (e) => { PF.tier = e.target.value; rerender(); } }, el("option", { value: "" }, "Any tier"), Object.entries(T.propertyTiers).map(([k, v]) => el("option", { value: k, selected: PF.tier === k }, v))),
       el("select", { class: "fbtn", onchange: (e) => { PF.platform = e.target.value; rerender(); } }, el("option", { value: "" }, "All platforms"), ["airbnb", "vrbo"].map((k) => el("option", { value: k, selected: PF.platform === k }, PLATFORM[k]))),
