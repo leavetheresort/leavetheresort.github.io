@@ -1068,21 +1068,29 @@
     if (error) throw new Error(error.message);
     return token;
   }
-  const quoteDone = (token) => el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "Two local quotes are on the way"), el("p", { class: "lead" }, "Pairhost will send two quotes from vetted co-hosts in your town, usually within 48 hours. If a co-host has a question about your home, Pairhost answers it from what you shared and only reaches out when it needs you. No account needed yet."),
+  const quoteDone = (token) => el("div", { class: "success" }, el("div", { class: "ok" }, "✓"), el("h2", {}, "Two local quotes are on the way"), el("p", { class: "lead" }, "Pairhost will send two quotes from vetted co-hosts in your town, usually within 48 hours. If a co-host has a question about your home, you can answer it from your private status link"+(S.user?" or your inbox. It is saved to your account.":". No account needed yet.")),
     token ? el("div", { class: "note" }, el("b", {}, "Follow your request: "), el("a", { href: `/request/${token}` }, "see who has been offered it and who replied"), ". Save this private link; anyone with it can see the status (never your contact details).") : null);
+  // Owner answers a co-host's question. submit(text) throws on failure; the caller re-renders on success.
+  function answerBox(question, submit) {
+    const ta = el("textarea", { rows: 3, maxlength: 600, placeholder: "Your answer", "aria-label": "Your answer", style: "width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px" }); const btn = el("button", { class: "btn primary", type: "submit" }, "Send answer");
+    return el("form", { class: "card", style: "padding:12px;margin:8px 0", onsubmit: async (e) => { e.preventDefault(); if (ta.value.trim().length < 2) return toast("Write an answer first", "err"); btn.disabled = true; try { await submit(ta.value.trim()); toast("Answer sent"); } catch (err) { btn.disabled = false; toast(err.message || "Could not send", "err"); } } },
+      el("p", { style: "margin:0 0 8px" }, el("b", {}, "Question: "), question), ta, el("div", { style: "margin-top:8px" }, btn));
+  }
   async function viewRequest(token) {
     setMeta("Your request · Pairhost", "Follow your co-host quote request.", "/request"); const m = document.head.querySelector('meta[name="robots"]') || document.head.appendChild(Object.assign(document.createElement("meta"), { name: "robots" })); m.content = "noindex";
     const wrap = el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your request"), el("h1", {}, "Where your quote request stands"))));
     const body = el("div", { class: "card", style: "padding:18px" }); wrap.append(body);
     const { data: s } = sb ? await sb.rpc("lead_status", { p_token: token || "" }) : { data: null };
     if (!s) { body.replaceChildren(emptyCard("We could not find that request", "Check the link you saved, or start a new request.", ["Get co-host quotes", "/join/owner"], ["Check my listing instead", "/check"])); body.style.cssText = "padding:0;border:0;background:none"; return wrap; }
-    const days = Math.max(0, Math.floor((Date.now() - new Date(s.created_at)) / 864e5)); const where = s.town_slug ? HM.townName(s.town_slug) : "your town"; const acc = s.accepted || [];
+    const days = Math.max(0, Math.floor((Date.now() - new Date(s.created_at)) / 864e5)); const where = s.town_slug ? HM.townName(s.town_slug) : "your town"; const acc = s.accepted || []; const oq = s.open_questions || [];
     const row = (k, v) => el("div", { style: "display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e5e7eb" }, el("span", {}, k), el("b", {}, String(v)));
-    body.replaceChildren(el("h2", {}, acc.length ? `${acc.length} co-host${acc.length > 1 ? "s" : ""} accepted your request` : s.offered ? `Offered to ${s.offered} co-host${s.offered > 1 ? "s" : ""} in ${where}` : `Finding co-hosts in ${where}`),
+    body.replaceChildren(...[el("h2", {}, acc.length ? `${acc.length} co-host${acc.length > 1 ? "s" : ""} accepted your request` : s.offered ? `Offered to ${s.offered} co-host${s.offered > 1 ? "s" : ""} in ${where}` : `Finding co-hosts in ${where}`),
       el("p", { class: "fine", style: "margin:0 0 8px;text-align:left" }, `Sent ${days ? days + " day" + (days > 1 ? "s" : "") + " ago" : "today"}. Most co-hosts reply within a day.`),
       row("Offered to", s.offered), row("Passed or timed out", s.passed), row("Questions asked", s.questions), row("Answered", s.answered), row("Accepted", acc.length),
-      acc.length ? el("p", { class: "note", style: "margin-top:12px" }, "Accepted by: ", acc.join(", "), ". They will contact you using the details you left.") : el("p", { class: "fine", style: "text-align:left;margin-top:12px" }, "Nothing to do. We pass the request to the next co-host if one does not reply in 24 hours." + (s.questions > s.answered ? " A co-host has asked a question. Pairhost answers it from what you shared and reaches out only if it needs you." : "")),
-      el("p", { style: "margin-top:12px" }, el("a", { class: "btn", href: "/join/owner?mode=private" }, "Make an account to follow this in an inbox")));
+      acc.length ? el("p", { class: "note", style: "margin-top:12px" }, "Accepted by: ", acc.join(", "), ". They will contact you using the details you left.") : null,
+      oq.length ? el("div", { style: "margin-top:14px" }, el("h3", { style: "margin:0 0 4px" }, oq.length > 1 ? "Co-hosts have asked you questions" : "A co-host has asked you a question"), el("p", { class: "fine", style: "text-align:left;margin:0 0 8px" }, "Answer here. Phone numbers and emails are held back from the co-host until you both agree to talk."), ...oq.map((q) => answerBox(q.question, async (txt) => { const { error } = await sb.rpc("lead_status_answer", { p_token: token, p_offer_id: q.id, p_text: txt }); if (error) throw error; viewRequest(token).then((w) => wrap.replaceWith(w)); })))
+        : (acc.length ? null : el("p", { class: "fine", style: "text-align:left;margin-top:12px" }, "Nothing to do. We pass the request to the next co-host if one does not reply in 24 hours.")),
+      el("p", { style: "margin-top:12px" }, S.user ? el("a", { class: "btn", href: "/inbox" }, "Open your inbox") : el("a", { class: "btn", href: "/join/owner?mode=private" }, "Make an account to follow this in an inbox"))].filter(Boolean));
     return wrap;
   }
   // Lead card: optional answers a co-host sees on the masked lead (no address, no name, no listing link).
@@ -1293,7 +1301,7 @@
     const link = el("input", { type: "url", name: "link", placeholder: "https://www.airbnb.com/rooms/… (optional)" });
     const c = el("input", { name: "contact", required: true, autocomplete: "tel", placeholder: "Mobile phone or email", "aria-label": "Mobile phone or email" });
     const btn = el("button", { class: "btn primary lg", type: "submit" }, "Send me two local co-host quotes");
-    const s2 = el("div", { class: "qstep", style: "display:grid;gap:14px", hidden: true }, el("p", { class: "qstep-n" }, "Step 2 of 2"), field("Bedrooms", beds), field("Listing link", link, "Optional."), field("Mobile phone or email", c, "Where to send the quotes. No account needed yet."), btn,
+    const s2 = el("div", { class: "qstep", style: "display:grid;gap:14px", hidden: true }, el("p", { class: "qstep-n" }, "Step 2 of 2"), field("Bedrooms", beds), field("Listing link", link, "Optional."), field("Mobile phone or email", c, "Where to send the quotes." + (S.user ? "" : " No account needed yet.")), btn,
       el("button", { class: "town-quiet", type: "button", style: "justify-self:start", onclick: () => { s2.hidden = true; s1.hidden = false; } }, "Back to town"));
     const s1 = el("div", { class: "qstep", style: "display:grid;gap:14px" }, el("p", { class: "qstep-n" }, "Step 1 of 2"), field("Which town is the home in?", ts), el("div", { class: "chips-pick", role: "group", "aria-label": "Popular towns" }, ["lake-harmony", "tannersville", "pocono-pines", "albrightsville", "jim-thorpe", "stroudsburg"].map((sl) => HM.TOWNS.find((x) => x.slug === sl)).filter(Boolean).map((t) => el("button", { class: "town-chip", type: "button", onclick: () => { ts.value = t.slug; funnel("quote_step_1", { mode: "new" }); funnel("quote_step_2", { mode: "new" }); s1.hidden = true; s2.hidden = false; beds.focus(); } }, t.name))), el("p", { class: "hint", style: "margin:0" }, "Tap your town to start. Takes 30 seconds, no phone number yet."),
       el("button", { class: "btn primary lg", type: "button", onclick: () => { if (!ts.value) return toast("Choose a town", "err"); funnel("quote_step_2", { mode: "new" }); s1.hidden = true; s2.hidden = false; beds.focus(); } }, "Next"),
@@ -2321,6 +2329,8 @@
     const main = el("div", { class: "wrap board" });
     if (!S.user) { main.append(el("div", { class: "modal", style: "margin:40px auto;box-shadow:none;border:1px solid var(--line)" }, signinView("/inbox"))); return main; }
     main.append(el("div", { class: "board-hd" }, el("div", {}, el("h1", {}, "Inbox"), el("p", {}, "Owners and co-hosts talk here. Share contact details when you are both ready."))));
+    const oqBox = el("div", {}); main.append(oqBox);
+    sb.rpc("owner_lead_questions").then(({ data: qs }) => { if (!qs || !qs.length) return; oqBox.append(el("div", { class: "note", style: "margin-bottom:14px" }, el("b", {}, qs.length > 1 ? "Co-hosts have questions about your home" : "A co-host has a question about your home"), el("p", { class: "fine", style: "text-align:left;margin:4px 0 0" }, "Answer to keep your request moving. Contact details stay private until you both agree to talk."), ...qs.map((q) => answerBox(q.question, async (txt) => { const { error } = await sb.rpc("owner_answer_question", { p_offer_id: q.offer_id, p_text: txt }); if (error) throw error; oqBox.replaceChildren(); })))); });
     const layout = el("div", { class: "inbox" }); main.append(layout); { const h = document.querySelector(".hdr"); if (h) document.documentElement.style.setProperty("--hdr-h", h.offsetHeight + "px"); }
     const list = el("div", { class: "threads" }, el("div", { class: "empty", style: "padding:24px" }, "Loading…")); const pane = el("div", { class: "pane" }); layout.append(list, pane);
     const { data: threads } = await sb.from("threads").select("*").order("last_message_at", { ascending: false, nullsFirst: false });
