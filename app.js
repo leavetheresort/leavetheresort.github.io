@@ -293,7 +293,7 @@
 
   // Card image: a seeded business's photo_url is its logo (contained on white); a claimed co-host's photo covers; no image gets a quiet monogram.
   function cohostCardImage(c) {
-    const mono = () => el("div", { class: "ph mono", style: `background-image:linear-gradient(rgba(255,242,248,.72),rgba(255,242,248,.72)),url('${homeFor(c.slug || c.id).src}')` }, el("div", { class: "ini name" }, c.business_name || ""));
+    const mono = () => el("div", { class: "ph mono", style: `background-image:linear-gradient(rgba(26,16,22,.10),rgba(26,16,22,.10)),url('${homeFor(c.slug || c.id).src}')` }, el("div", { class: "ini name" }, c.business_name || ""));
     if (!c.photo_url) return mono();
     const box = el("div", { class: "ph " + (isSeeded(c) ? "logo" : "cover"), style: isSeeded(c) ? "" : `background:url('${c.photo_url}') center/cover no-repeat` });
     if (isSeeded(c)) { const img = el("img", { src: c.photo_url, alt: `${c.business_name} logo`, loading: "lazy", decoding: "async" }); img.onerror = () => box.replaceWith(mono()); box.append(img); }
