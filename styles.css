@@ -997,3 +997,5 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
 .step-lead{margin:0 0 14px;color:var(--muted,#555);font-size:15px}
 
 @media (max-width:760px){.seed-side{display:none}}
+.check-who { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; line-height: 1.5; } .check-who a { text-decoration: underline; font-weight: 600; color: inherit; }
+.check-result { margin-top: 20px; } .check-result .hint { font-size: 14px; }

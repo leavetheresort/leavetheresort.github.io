@@ -1083,12 +1083,12 @@
     const run = async () => {
       if (!S.loaded) await loadData();
       const slug = ts.value, n = Math.max(0, +beds.value || 0), t = HM.townBySlug(slug); CALC = { town: slug, beds: n };
-      funnel("check_run", { town: slug, beds: n });
+      funnel("check_run", { town: slug, beds: n }); try { history.replaceState(null, "", `/check?town=${encodeURIComponent(slug)}&beds=${n}`); } catch (e) {}
       const f = calcFees(slug, n), rev = checkRevenue(slug, n), name = t ? t.name : slug;
       const fine = (s) => el("p", { class: "fine", style: "text-align:left;margin:6px 0 0" }, s);
-      const tiles = el("div", { class: "split", style: "grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:0 0 8px" });
+      let noRev = ""; const tiles = el("div", { class: "split", style: "grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:0 0 8px" });
       if (rev) tiles.append(el("div", { class: "tile price-tile" }, el("h3", {}, "Yearly revenue (estimate)"), el("div", { class: "big" }, rg(money(rev.low), money(rev.high), " to ")), fine(`Lowest to highest of ${pl(rev.n, "owner-reported listing", "owner-reported listings")} on Pairhost in ${name}${rev.matched ? ` with about ${n} bedrooms` : ", all sizes (too few at your size)"}, last 12 months, self-reported and not verified.`)));
-      else tiles.append(el("div", { class: "tile" }, el("h3", {}, "Yearly revenue"), el("p", {}, `We have no revenue data for ${name} yet (fewer than ${CHECK_MIN} owner reports), so we will not guess. Co-hosts will estimate it when they quote.`)));
+      else noRev = `We have no owner-reported revenue for ${name} yet, so we will not guess a yearly figure. Co-hosts estimate it when they quote.`;
       const scope = f.scope === "town" ? `${pl(f.pool.length, "live co-host", "live co-hosts")} serving ${name}` : f.scope === "county" ? `${t.county} County co-hosts (none list ${name} yet)` : "Poconos-wide co-hosts (none list this town yet)";
       const ex = f.pool.length && f.pool.every((c) => c.is_demo) ? " Until the first real co-hosts are approved, ranges come from example profiles." : "";
       if (f.pctRange) {
@@ -1103,11 +1103,12 @@
       const lc = leadCardFields();
       const btn = el("button", { class: "btn primary lg", type: "submit" }, "Send me two local co-host quotes");
       const q = el("form", { class: "form", novalidate: true, onsubmit: async (e) => { e.preventDefault(); btn.disabled = true; try { await sendQuoteRequest({ town: slug, beds: n, link: link.value.trim(), contact: c.value, card: lc.read() }, "check"); funnel("check_contact"); q.replaceWith(quoteDone()); } catch (err) { toast(err.message || String(err), "err"); btn.disabled = false; } } },
-        el("h3", {}, "Want real quotes?"), c, lc.box, btn, el("p", { class: "fine", style: "text-align:left" }, "Free. No account yet. We use this only to send your quotes. ", el("a", { href: "/privacy", style: "text-decoration:underline" }, "Privacy")));
+        el("h3", {}, "Get two local quotes, free"), f.matches.length ? el("p", { class: "check-who" }, "Co-hosts who serve this area: ", ...f.matches.flatMap((m, i) => [i ? ", " : "", el("a", { href: `/cohost/${m.slug}` }, m.business_name)])) : null, c, lc.box, btn, el("p", { class: "fine", style: "text-align:left" }, "Free. No account yet. We use this only to send your quotes. ", el("a", { href: "/privacy", style: "text-decoration:underline" }, "Privacy")));
       const keep = f.pctRange && rev ? rg(money(rev.low * (1 - f.pctRange.high / 100)), money(rev.high * (1 - f.pctRange.low / 100)), " to ") : null;
-      out.replaceChildren(el("div", { class: "check-result" }, el("p", { class: "eyebrow" }, `${n} BR in ${name}`), keep ? el("h2", {}, "You would keep about ", el("span", {}, keep), " a year") : el("h2", {}, "Here is what co-hosting costs in ", name), el("p", { class: "hint", style: "margin:6px 0 0" }, "Figures come from Pairhost's own data. An estimate, not a guarantee.")), tiles, q);
+      out.replaceChildren(el("div", { class: "check-result" }, el("p", { class: "eyebrow" }, `${n} BR in ${name}`), keep ? el("h2", {}, "You would keep about ", el("span", {}, keep), " a year") : el("h2", {}, f.pctRange ? "Co-hosts near " + name + " charge about " : "Here is what co-hosting costs in ", f.pctRange ? el("span", {}, f.pctRange.low === f.pctRange.high ? f.pctRange.low + "%" : f.pctRange.low + "% to " + f.pctRange.high + "%") : name), el("p", { class: "hint", style: "margin:6px 0 0" }, "Figures come from Pairhost's own data. An estimate, not a guarantee."), noRev ? el("p", { class: "hint", style: "margin:4px 0 0" }, noRev) : null), tiles, q);
       out.scrollIntoView({ behavior: "smooth", block: "start" });
     };
+    if (qs.get("town") && qs.get("beds") !== null && qs.get("beds") !== "" && HM.townBySlug(qs.get("town"))) { let tries = 0; const go = () => {  if (out.isConnected) run(); else if (++tries < 30) setTimeout(go, 100); }; if (S.loaded) go(); else loadData().then(go); }
     return el("div", { class: "wrap board", style: "max-width:720px" }, el("div", { class: "board-hd check-hd" }, el("div", {}, el("p", { class: "eyebrow" }, "Your place, looked after by someone local."), el("h1", {}, "What would a co-host cost for your home?"), el("p", {}, "Pick your town and bedrooms. See a yearly revenue estimate, the co-host fee and what you keep."))),
       el("ol", { class: "check-steps" }, el("li", {}, el("b", {}, "1"), "Town and bedrooms"), el("li", {}, el("b", {}, "2"), "Your estimate"), el("li", {}, el("b", {}, "3"), "Two local quotes, if you want them")),
       form, out, el("p", { class: "fine check-proof", style: "text-align:center" }, "Every co-host on Pairhost is approved by Cathleen Cataldo, who co-hosts 11 homes in the Poconos herself."));
