@@ -1352,3 +1352,10 @@ table.sweep th{font-weight:600;font-size:.9em}
 .muni-f { margin: 0 0 8px; font-size: 15px; line-height: 1.55; }
 .muni-s { margin: 0; font-size: 13px; color: var(--ink-2); }
 .muni-s a { text-decoration: underline; }
+
+/* Q pass 14: FAQ entries are ruled rows, not a stack of boxes */
+.faq { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 14px 0; margin-bottom: 0; }
+.faq:first-of-type { border-top: 1px solid var(--line); }
+.faq:hover { border-color: var(--line); }
+.faq summary { min-height: 24px; }
+.faq[open] { padding-bottom: 18px; }
