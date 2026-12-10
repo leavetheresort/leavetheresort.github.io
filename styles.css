@@ -992,3 +992,8 @@ footer .ft-col a { display: block; padding: 5px 0; font-size: 14px; }
 .empty2 .btn.primary{display:inline-block}
 .empty-quiet{display:block;margin-top:14px;font-size:14px;color:#6a6a6a;text-decoration:underline}
 .qstep[hidden] { display: none !important; }
+
+.form-sec{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#6b6b6b);margin:22px 0 4px;font-weight:700}
+.step-lead{margin:0 0 14px;color:var(--muted,#555);font-size:15px}
+
+@media (max-width:760px){.seed-side{display:none}}
