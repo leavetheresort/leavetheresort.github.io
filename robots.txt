@@ -9,3 +9,4 @@ Disallow: /request/
 Disallow: /preferences
 Disallow: /signin
 Sitemap: https://pairhost.co/sitemap.xml
+Sitemap: https://pairhost.co/sitemap-removed.xml
