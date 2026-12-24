@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /handover/
 Disallow: /request/
+Allow: /request/$
 Sitemap: https://pairhost.co/sitemap.xml
 Sitemap: https://pairhost.co/sitemap-removed.xml
