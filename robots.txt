@@ -1,12 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /me
-Disallow: /inbox
-Disallow: /leads
 Disallow: /handover/
 Disallow: /request/
-Disallow: /preferences
-Disallow: /signin
 Sitemap: https://pairhost.co/sitemap.xml
 Sitemap: https://pairhost.co/sitemap-removed.xml
