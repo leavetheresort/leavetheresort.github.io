@@ -3,6 +3,7 @@
   <url><loc>https://pairhost.co/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://pairhost.co/request</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://pairhost.co/cohosts</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pairhost.co/remote-co-hosts</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pairhost.co/pricing</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://pairhost.co/help</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://pairhost.co/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
@@ -76,4 +77,8 @@
   <url><loc>https://pairhost.co/blog/remote-airbnb-co-host-jobs</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pairhost.co/blog/is-airbnb-co-hosting-worth-it</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pairhost.co/blog/how-far-away-airbnb-hosts-live</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pairhost.co/blog/is-an-airbnb-co-host-worth-it-for-owners</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pairhost.co/blog/leave-a-property-manager-for-a-co-host</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pairhost.co/blog/airbnb-co-host-jobs-by-country</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pairhost.co/blog/co-hosting-business-plan-on-one-page</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
